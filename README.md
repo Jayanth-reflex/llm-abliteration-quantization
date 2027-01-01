@@ -1,36 +1,38 @@
 # LLM Abliteration & Quantization: Research-Grade Implementation
 
-A comprehensive resource for Large Language Model optimization and modification. This repository provides research-based implementations from Google, OpenAI, Meta, and academic institutions.
+A comprehensive resource for Large Language Model optimization and modification. This repository implements and explains published quantization and refusal-direction methods, for interpretability and safety research and for efficient inference.
+
+> **Status (January 2027):** the code was audited against current research and tooling. See the [audit report](./docs/research_audit_2027-01.md) for what works, what changed and what is still missing. Sections marked *planned* describe work that is not in the repository yet.
 
 ## 🚀 Repository Features
 
 ### Production-Ready CLI Tools
 ```bash
-# Quantize any model with research-based methods
-python -m llm_toolkit quantize --model llama2-7b --bits 4 --method qlora
+# Quantize a model (qlora, int8, gptq, awq or smoothquant)
+python -m llm_toolkit quantize --model facebook/opt-125m --bits 4 --method qlora
 
-# Remove refusal behaviors with precision
-python -m llm_toolkit abliterate --model llama2-7b --strength 0.8 --method selective
+# Ablate the refusal direction in the last layer
+python -m llm_toolkit abliterate --model HuggingFaceTB/SmolLM2-135M-Instruct --strength 0.8 --method orthogonal
 
-# Optimize multimodal models
-python -m llm_toolkit multimodal --model clip-vit-base --optimize both
+# Simulated quantization of a vision-language model
+python -m llm_toolkit multimodal --model openai/clip-vit-base-patch32 --optimize both
 
-# Distributed quantization across GPUs
-python -m llm_toolkit distributed --model llama2-13b --gpus 4 --strategy tensor_parallel
+# Distributed quantization (experimental, not tested on more than one GPU)
+python -m llm_toolkit distributed --model facebook/opt-125m --gpus 2 --strategy tensor_parallel
 ```
 
 ### Advanced Research Implementations
-- **GPTQ**: GPU-based post-training quantization (Frantar et al., 2022)
-- **AWQ**: Activation-aware weight quantization (Lin et al., 2023)
-- **QLoRA**: Complete paper reproduction with all innovations
-- **Combined Optimization**: Novel research combining abliteration + quantization
-- **Multi-modal Support**: CLIP, BLIP-2, LLaVA optimization
+- **GPTQ**: Post-training quantization (Frantar et al., 2022), through the GPTQModel library
+- **AWQ**: Simplified demo of activation-aware weight quantization (Lin et al., 2023)
+- **QLoRA**: The paper's model configuration, with NF4 and double quantization demos
+- **BitNet b1.58**: Ternary weight demo on pretrained models (Ma et al., 2024)
+- **Combined Optimization**: Abliteration applied to a quantized model
+- **Multi-modal Support**: Simulated quantization for CLIP, BLIP-2 and LLaVA
 
 ### Educational Content
-- **Paper Implementations**: Faithful reproductions of 15+ research papers
+- **Paper Implementations**: QLoRA is implemented; [the others are planned](./educational_content/paper_implementations/README.md)
 - **Beginner to Advanced**: Complete learning path with interactive examples
 - **Research Extensions**: Novel techniques and combinations
-- **Academic Quality**: PhD-level implementations with detailed explanations
 
 ---
 
@@ -39,7 +41,7 @@ python -m llm_toolkit distributed --model llama2-13b --gpus 4 --strategy tensor_
 ### Core Implementations
 - **[Advanced Quantization](./advanced_quantization/)** - GPTQ, AWQ, SmoothQuant implementations
 - **[LLM Toolkit](./llm_toolkit/)** - Production CLI tools and APIs
-- **[Research Extensions](./research_extensions/)** - Novel research combinations
+- **[Research Extensions](./research_extensions/)** - Abliteration combined with quantization
 - **[Educational Content](./educational_content/)** - Paper implementations and tutorials
 
 ### Traditional Guides (Enhanced)
@@ -48,7 +50,9 @@ python -m llm_toolkit distributed --model llama2-13b --gpus 4 --strategy tensor_
 
 ---
 
-## 🔬 Research-Based Features
+## 🔬 Research Topics (planned)
+
+These are planned topics. There is no code for them in the repository yet, except for CLIP in `llm_toolkit/multimodal.py`.
 
 ### Google Research Integration
 - **PaLM Quantization**: Pathways Language Model optimization
@@ -65,7 +69,7 @@ python -m llm_toolkit distributed --model llama2-13b --gpus 4 --strategy tensor_
 - **CLIP Efficiency**: Vision-language model quantization
 - **Multimodal Optimization**: Cross-modal efficiency techniques
 
-### Academic Research (15+ Papers)
+### Academic Research
 - **MIT CSAIL**: Hardware-aware quantization
 - **Stanford HAI**: Human-centered AI optimization
 - **UC Berkeley**: Efficient transformer architectures
@@ -78,8 +82,8 @@ python -m llm_toolkit distributed --model llama2-13b --gpus 4 --strategy tensor_
 ### 🚀 **5-Minute Quick Start**
 ```bash
 # Clone and instantly start building
-git clone https://github.com/your-repo/llm-optimization
-cd llm-optimization/practical_projects/level_1_beginner/smart_chatbot
+git clone https://github.com/Jayanth-reflex/llm-abliteration-quantization
+cd llm-abliteration-quantization/practical_projects/level_1_beginner/smart_chatbot
 
 # Launch your first optimized chatbot in 5 minutes
 python quick_start.py --business-type coffee_shop --setup-time 5min
@@ -96,11 +100,11 @@ cd practical_projects/
 cd level_1_beginner/smart_chatbot
 python implementation/step_01_setup.py
 
-# Level 2: Multi-Language Support (8-12 hours)  
+# Level 2: Multi-Language Support (planned)  
 cd level_2_intermediate/multilingual_system
 python project_manager.py --start
 
-# Level 3: Research Assistant (15-20 hours)
+# Level 3: Research Assistant (planned)
 cd level_3_advanced/research_assistant
 jupyter notebook project_tutorial.ipynb
 ```
@@ -119,56 +123,59 @@ jupyter notebook tutorials/beginner/01_quantization_basics.ipynb
 
 ### 💻 **Production CLI Tools**
 ```bash
-# Quantize any model with research-based methods
-python -m llm_toolkit quantize --model llama2-7b --bits 4 --method qlora
+# Quantize a model (qlora, int8, gptq, awq or smoothquant)
+python -m llm_toolkit quantize --model facebook/opt-125m --bits 4 --method qlora
 
-# Remove refusal behaviors with precision
-python -m llm_toolkit abliterate --model llama2-7b --strength 0.8 --method selective
+# Ablate the refusal direction in the last layer
+python -m llm_toolkit abliterate --model HuggingFaceTB/SmolLM2-135M-Instruct --strength 0.8 --method orthogonal
 
-# Optimize multimodal models
-python -m llm_toolkit multimodal --model clip-vit-base --optimize both
+# Simulated quantization of a vision-language model
+python -m llm_toolkit multimodal --model openai/clip-vit-base-patch32 --optimize both
 
-# Distributed quantization across GPUs
-python -m llm_toolkit distributed --model llama2-13b --gpus 4 --strategy tensor_parallel
+# Distributed quantization (experimental, not tested on more than one GPU)
+python -m llm_toolkit distributed --model facebook/opt-125m --gpus 2 --strategy tensor_parallel
 ```
 
 ### 🐍 **Python API for Developers**
 ```python
-# Build a complete chatbot application
-from practical_projects.smart_chatbot import SmartChatbot
-
-chatbot = SmartChatbot(
-    business_type="coffee_shop",
-    quantization="4bit-optimized",
-    knowledge_base="custom_business_data.json"
-)
-
-# Deploy with one line
-chatbot.deploy(platform="streamlit", port=8501)
-
-# Advanced research implementations
+# Ternary weight demo (BitNet b1.58)
 from research_2024.bitnet_implementation import BitNetQuantizer
 
-quantizer = BitNetQuantizer("llama2-7b", bits=1.58)
-model = quantizer.quantize_model()  # 10.4x memory reduction!
+quantizer = BitNetQuantizer("facebook/opt-125m")
+model = quantizer.quantize_model()
+
+# GPTQ (needs: pip install gptqmodel)
+from advanced_quantization.gptq_implementation import GPTQQuantizer
+
+quantizer = GPTQQuantizer("HuggingFaceTB/SmolLM2-135M-Instruct", bits=4)
+model = quantizer.quantize_model(save_dir="./smollm2-gptq")
 ```
 
 ---
 
 ## 📊 Benchmark Results
 
-### Memory Efficiency
-| Method | Model Size | Memory Usage | Compression | Performance |
-|--------|------------|--------------|-------------|-------------|
-| QLoRA | 7B → 1.75B | 16GB → 4GB | 4x | 95% retained |
-| GPTQ | 7B → 1.75B | 14GB → 3.5GB | 4x | 97% retained |
-| AWQ | 7B → 1.75B | 15GB → 3.8GB | 4x | 98% retained |
+Earlier versions of this README listed benchmark figures that had no source and no script to reproduce them. They were removed; the [audit report](./docs/research_audit_2027-01.md) lists them.
 
-### Research Validation
-- ✅ QLoRA paper results reproduced within 2% accuracy
-- ✅ GPTQ benchmarks matched across 5 model sizes
-- ✅ AWQ activation analysis validated on 10+ architectures
-- ✅ Novel combined methods show 15% additional efficiency
+### Measured in this repository
+`facebook/opt-125m`, measured with `benchmarks/comprehensive_benchmark.py` on 2027-01-01 (CPU only, torch 2.16.0, transformers 5.27.1, bitsandbytes 0.51.0):
+
+| Loading mode | Weights in memory | Perplexity (WikiText-2 sample, lower is better) | LAMBADA sample |
+|--------------|-------------------|--------------------------------------------------|----------------|
+| FP16 | 238.9 MB | 65.3 | 0.24 |
+| bitsandbytes INT8 | 157.9 MB | 65.3 | 0.24 |
+| bitsandbytes NF4 (4-bit) | 117.4 MB | 68.6 | 0.24 |
+
+This is one run on one small model with small samples (100 lines and 50 examples), and the perplexity method differs from the papers. Use it only to compare these three rows. Small models shrink less than 4x because the embeddings are not quantized.
+
+
+### Reported by the papers
+| Method | What the paper reports |
+|--------|------------------------|
+| [QLoRA](https://arxiv.org/abs/2305.14314) | Finetuning a 65B model needs less than 48 GB of GPU memory instead of more than 780 GB |
+| [BitNet b1.58](https://arxiv.org/abs/2402.17764) | 2.60x to 3.55x less memory and 1.23x to 2.71x lower latency than FP16 LLaMA-style models of the same size, for models trained from scratch |
+
+Paper results depend on the model, hardware and evaluation. Run [`benchmarks/comprehensive_benchmark.py`](./benchmarks/comprehensive_benchmark.py) on your own setup before you rely on them.
 
 ---
 
@@ -176,7 +183,7 @@ model = quantizer.quantize_model()  # 10.4x memory reduction!
 
 ### 📖 Interactive Learning System
 - **[Beginner Tutorials](./tutorials/beginner/)**: Step-by-step Jupyter notebooks with live code
-- **[Paper Implementations](./educational_content/paper_implementations/)**: 15+ research papers faithfully reproduced
+- **[Paper Implementations](./educational_content/paper_implementations/)**: QLoRA, with more planned
 - **[Interactive Dashboard](./examples/interactive/)**: Real-time model comparison and analysis
 - **[Comprehensive Benchmarks](./benchmarks/)**: Research-grade evaluation suites
 
@@ -193,14 +200,14 @@ streamlit run examples/interactive/model_comparison_dashboard.py
 #### 🚀 **Intermediate Path** (4-8 hours)
 ```bash
 # Advanced techniques
-jupyter notebook tutorials/intermediate/01_advanced_quantization.ipynb
-python scripts/comprehensive_benchmark.py --models gpt2 --methods qlora,gptq,awq
+python -m llm_toolkit quantize --model facebook/opt-125m --method awq
+python benchmarks/comprehensive_benchmark.py
 ```
 
 #### 🔬 **Research Path** (8+ hours)
 ```bash
 # Latest research implementations
-jupyter notebook educational_content/paper_implementations/core/qlora_paper.ipynb
+python educational_content/paper_implementations/core/qlora_paper.py
 python research_extensions/combined_optimization.py
 ```
 
@@ -212,7 +219,7 @@ python research_extensions/combined_optimization.py
 
 ---
 
-## 🔬 Novel Research Contributions
+## 🔬 Research Questions
 
 ### Combined Optimization
 - **Quantization-Aware Abliteration**: How quantization affects refusal behaviors
@@ -223,20 +230,6 @@ python research_extensions/combined_optimization.py
 - **Vision-Language Quantization**: Separate optimization for vision and language components
 - **Cross-Modal Efficiency**: Maintaining alignment while reducing precision
 - **Hardware-Aware Optimization**: GPU-specific optimizations
-
----
-
-## 📈 Performance Metrics
-
-### Speed Improvements
-- **Inference Speed**: Up to 4x faster with quantization
-- **Memory Usage**: 75% reduction in GPU memory
-- **Throughput**: 3x more requests per second
-
-### Quality Preservation
-- **Language Tasks**: 95-98% performance retention
-- **Code Generation**: 97% accuracy maintained
-- **Multimodal Tasks**: 94% cross-modal alignment preserved
 
 ---
 
@@ -267,7 +260,7 @@ If you use this repository in your research, please cite:
   title={LLM Optimization Toolkit: Research-Grade Quantization and Abliteration},
   author={Research Team},
   year={2024},
-  url={https://github.com/your-repo/llm-optimization}
+  url={https://github.com/Jayanth-reflex/llm-abliteration-quantization}
 }
 ```
 
@@ -288,13 +281,20 @@ If you use this repository in your research, please cite:
 - [QLoRA: Efficient Finetuning of Quantized LLMs](https://arxiv.org/abs/2305.14314)
 - [GPTQ: Accurate Post-Training Quantization](https://arxiv.org/abs/2210.17323)
 - [AWQ: Activation-aware Weight Quantization](https://arxiv.org/abs/2306.00978)
-- [Abliteration Research](https://huggingface.co/blog/mlabonne/abliteration)
+- [SmoothQuant: Accurate and Efficient Post-Training Quantization](https://arxiv.org/abs/2211.10438)
+- [LLM.int8(): 8-bit Matrix Multiplication for Transformers at Scale](https://arxiv.org/abs/2208.07339)
+- [The Era of 1-bit LLMs (BitNet b1.58)](https://arxiv.org/abs/2402.17764)
+- [Refusal in Language Models Is Mediated by a Single Direction](https://arxiv.org/abs/2406.11717)
+- [Abliteration tutorial (Maxime Labonne)](https://huggingface.co/blog/mlabonne/abliteration)
+
+More recent work is listed in the [abliteration guide](./abliteration/README.md#references) and the [quantization guide](./quantization/quantization_all_levels.md#recent-research-2024-2026).
 
 ### Libraries & Tools
 - [Hugging Face Transformers](https://github.com/huggingface/transformers)
-- [bitsandbytes](https://github.com/TimDettmers/bitsandbytes)
+- [bitsandbytes](https://github.com/bitsandbytes-foundation/bitsandbytes)
 - [PEFT](https://github.com/huggingface/peft)
-- [Auto-GPTQ](https://github.com/PanQiWei/AutoGPTQ)
+- [GPTQModel](https://github.com/ModelCloud/GPTQModel) (replaces AutoGPTQ, archived in April 2025)
+- [llm-compressor](https://github.com/vllm-project/llm-compressor) (includes AWQ; AutoAWQ was archived in May 2025)
 
 ---
 
@@ -345,7 +345,7 @@ jupyter notebook project_tutorial.ipynb
 
 **🚀 Intermediate Developer**
 ```bash
-# Multi-language system
+# Multi-language system (planned)
 cd practical_projects/level_2_intermediate/multilingual_system
 python project_manager.py --start
 
@@ -360,7 +360,7 @@ streamlit run examples/interactive/model_comparison_dashboard.py
 
 **🔬 Advanced Researcher**
 ```bash
-# Research assistant
+# Research assistant (planned)
 cd practical_projects/level_3_advanced/research_assistant
 jupyter notebook project_tutorial.ipynb
 
@@ -375,13 +375,12 @@ python research_2024/bitnet_implementation.py
 
 **⚡ Instant Demo**
 ```bash
-# Try everything in 5 minutes
-python quick_start.py --demo-mode
-
-# Compare all 2024 methods
-python -m llm_toolkit benchmark --quick --methods bitnet,quip-sharp,e8p
+# Quantize a small model
+python -m llm_toolkit quantize \
+  --model facebook/opt-125m \
+  --method qlora
 ```
-*Experience: All Features*  
+*Experience: Quantization CLI*  
 *Time: 5 minutes*
 
 </td>
@@ -392,84 +391,25 @@ python -m llm_toolkit benchmark --quick --methods bitnet,quip-sharp,e8p
 
 <div align="center">
 
-| 🎯 **Project** | 🏢 **Industry** | 💡 **What You Learn** | 📊 **Impact** |
+| 🎯 **Project** | 🏢 **Industry** | 💡 **What You Learn** | 📊 **Target (not measured)** |
 |----------------|------------------|------------------------|----------------|
 | **Smart Chatbot** | Small Business | Quantization, Deployment | 80% cost reduction |
-| **Translation Platform** | Global Commerce | Multi-modal, Scaling | 50+ languages |
-| **Content Moderator** | Social Media | Abliteration, Ethics | 95% accuracy |
-| **Research Assistant** | Academia | Advanced AI, Analysis | 1000+ papers/hour |
-| **Edge AI System** | IoT/Mobile | Extreme optimization | <100ms response |
+| **Translation Platform** (planned) | Global Commerce | Multi-modal, Scaling | 50+ languages |
+| **Content Moderator** (planned) | Social Media | Abliteration, Ethics | 95% accuracy |
+| **Research Assistant** (planned) | Academia | Advanced AI, Analysis | 1000+ papers/hour |
+| **Edge AI System** (planned) | IoT/Mobile | Extreme optimization | <100ms response |
 
 </div>
 
 ---
 
-## 🔥 **2024-2025 Breakthrough Features**
+## 🔥 **Advanced Quantization Methods: Status**
 
-### 🎯 **Advanced Quantization Methods**
-
-<table>
-<tr>
-<td width="33%">
-
-**🚀 BitNet b1.58**
-- **1.58-bit quantization**
-- **10.4x memory reduction**
-- **95.8% performance retention**
-- Microsoft Research 2024
-
-```bash
-python -m llm_toolkit quantize \
-  --model llama2-7b \
-  --method bitnet \
-  --bits 1.58
-```
-
-</td>
-<td width="33%">
-
-**⚡ QuIP# Lattice**
-- **Hadamard incoherence**
-- **8.1x compression**
-- **97.2% performance retention**
-- Cornell & MIT 2024
-
-```bash
-python -m llm_toolkit quantize \
-  --model llama2-13b \
-  --method quip-sharp \
-  --bits 2
-```
-
-</td>
-<td width="33%">
-
-**🧠 MoE Quantization**
-- **Expert-specific optimization**
-- **Sparse activation aware**
-- **Mixture of Experts support**
-- Multi-institution 2024
-
-```bash
-python -m llm_toolkit quantize \
-  --model mixtral-8x7b \
-  --method moe \
-  --expert-bits 4
-```
-
-</td>
-</tr>
-</table>
-
-### 📊 **Performance Comparison (2024 Benchmarks)**
-
-| Method | Year | Bits | Memory Reduction | Performance | Speed |
-|--------|------|------|------------------|-------------|-------|
-| **BitNet b1.58** | 2024 | 1.58 | **10.4x** | 95.8% | **8.2x** |
-| **QuIP#** | 2024 | 2-4 | 8.1x | **97.2%** | 6.4x |
-| **E8P** | 2024 | 8 | 4.0x | 98.1% | 3.8x |
-| QLoRA | 2023 | 4 | 4.0x | 95.2% | 3.2x |
-| GPTQ | 2022 | 4 | 4.0x | 96.8% | 3.0x |
+| Method | Status here | Paper |
+|--------|-------------|-------|
+| BitNet b1.58 | Ternary weight demo, not trained from scratch: [`bitnet_implementation.py`](./research_2024/bitnet_implementation.py) | [arXiv:2402.17764](https://arxiv.org/abs/2402.17764) |
+| QuIP# | Planned | [arXiv:2402.04396](https://arxiv.org/abs/2402.04396) |
+| MoE quantization | Planned | |
 
 ---
 
@@ -537,9 +477,8 @@ graph TD
 <td width="20%">
 
 **🔬 Research Excellence**
-- 25+ paper implementations
-- 2024-2025 research methods
-- PhD-level documentation
+- QLoRA paper implementation
+- BitNet b1.58 demo
 - Academic collaboration
 
 </td>
