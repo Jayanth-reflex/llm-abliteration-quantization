@@ -130,7 +130,7 @@ class DistributedQuantizer:
         # Load model
         self.model = AutoModelForCausalLM.from_pretrained(
             args.model,
-            torch_dtype=torch.float16,
+            dtype=torch.float16,
             device_map="auto"  # Automatically distribute across GPUs
         )
         
@@ -183,7 +183,7 @@ class DistributedQuantizer:
         # Load model
         self.model = AutoModelForCausalLM.from_pretrained(
             args.model,
-            torch_dtype=torch.float16
+            dtype=torch.float16
         )
         
         self.tokenizer = AutoTokenizer.from_pretrained(args.model)
@@ -233,7 +233,7 @@ class DistributedQuantizer:
         # Load model with device mapping
         self.model = AutoModelForCausalLM.from_pretrained(
             args.model,
-            torch_dtype=torch.float16,
+            dtype=torch.float16,
             device_map="auto"
         )
         
@@ -290,7 +290,7 @@ class DistributedQuantizer:
         
         self.model = AutoModelForCausalLM.from_pretrained(
             args.model,
-            torch_dtype=torch.float16
+            dtype=torch.float16
         ).to(device)
         
         self.tokenizer = AutoTokenizer.from_pretrained(args.model)

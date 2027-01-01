@@ -109,7 +109,7 @@ class QLoRAPaperImplementation:
             quantization_config=self.quantization_config,
             device_map="auto",
             trust_remote_code=True,
-            torch_dtype=torch.bfloat16  # Paper's precision choice
+            dtype=torch.bfloat16  # Paper's precision choice
         )
         
         # Add LoRA adapters (Paper's parameter-efficient approach)

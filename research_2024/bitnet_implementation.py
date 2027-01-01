@@ -219,7 +219,7 @@ class BitNetQuantizer:
         
         self.model = AutoModelForCausalLM.from_pretrained(
             self.model_name,
-            torch_dtype=torch.float32,  # Use FP32 for training stability
+            dtype=torch.float32,  # Use FP32 for training stability
             device_map=self.device if self.device != "auto" else "auto"
         )
         

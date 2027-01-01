@@ -60,10 +60,10 @@ pip install -q -U git+https://github.com/huggingface/accelerate.git
 
 ### Quickstart: Load a Quantized Model
 ```python
-from transformers import AutoModelForCausalLM
+from transformers import AutoModelForCausalLM, BitsAndBytesConfig
 model = AutoModelForCausalLM.from_pretrained(
     "facebook/opt-350m",
-    load_in_4bit=True,
+    quantization_config=BitsAndBytesConfig(load_in_4bit=True),
     device_map="auto"
 )
 ```
@@ -130,16 +130,16 @@ model = AutoModelForCausalLM.from_pretrained(
 ```python
 import torch
 import time
-from transformers import AutoModelForCausalLM, AutoTokenizer
+from transformers import AutoModelForCausalLM, AutoTokenizer, BitsAndBytesConfig
 
 model_id = "facebook/opt-350m"
 
 # Load full-precision model
-model_fp = AutoModelForCausalLM.from_pretrained(model_id, torch_dtype=torch.float32, device_map="auto")
+model_fp = AutoModelForCausalLM.from_pretrained(model_id, dtype=torch.float32, device_map="auto")
 tokenizer = AutoTokenizer.from_pretrained(model_id)
 
 # Load quantized model
-model_q = AutoModelForCausalLM.from_pretrained(model_id, load_in_4bit=True, device_map="auto")
+model_q = AutoModelForCausalLM.from_pretrained(model_id, quantization_config=BitsAndBytesConfig(load_in_4bit=True), device_map="auto")
 
 prompt = "Quantization enables large language models to run efficiently on consumer hardware."
 inputs = tokenizer(prompt, return_tensors="pt").to(model_fp.device)
@@ -169,12 +169,12 @@ if torch.cuda.is_available():
 ```python
 from fastapi import FastAPI
 from pydantic import BaseModel
-from transformers import AutoModelForCausalLM, AutoTokenizer
+from transformers import AutoModelForCausalLM, AutoTokenizer, BitsAndBytesConfig
 import torch
 
 app = FastAPI()
 model_id = "facebook/opt-350m"
-model = AutoModelForCausalLM.from_pretrained(model_id, load_in_4bit=True, device_map="auto")
+model = AutoModelForCausalLM.from_pretrained(model_id, quantization_config=BitsAndBytesConfig(load_in_4bit=True), device_map="auto")
 tokenizer = AutoTokenizer.from_pretrained(model_id)
 
 class Prompt(BaseModel):

@@ -219,7 +219,7 @@ class ComprehensiveBenchmark:
             # Load original model without quantization
             model = AutoModelForCausalLM.from_pretrained(
                 model_name,
-                torch_dtype=torch.float16,
+                dtype=torch.float16,
                 device_map="auto"
             )
         
@@ -250,7 +250,7 @@ class ComprehensiveBenchmark:
             # GPTQ quantization (simplified - would use auto-gptq in practice)
             model = AutoModelForCausalLM.from_pretrained(
                 model_name,
-                torch_dtype=torch.float16,
+                dtype=torch.float16,
                 device_map="auto"
             )
             # Apply dynamic quantization as approximation
@@ -263,7 +263,7 @@ class ComprehensiveBenchmark:
             # AWQ quantization (simplified implementation)
             model = AutoModelForCausalLM.from_pretrained(
                 model_name,
-                torch_dtype=torch.float16,
+                dtype=torch.float16,
                 device_map="auto"
             )
             # Apply dynamic quantization as approximation

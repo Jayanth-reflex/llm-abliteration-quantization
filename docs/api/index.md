@@ -539,7 +539,7 @@ print(results_df.groupby(["Method", "Bits"]).agg({
 
 ```bash
 # Hugging Face cache directory
-export TRANSFORMERS_CACHE=/path/to/cache
+export HF_HOME=/path/to/cache
 
 # Disable tokenizer parallelism warnings
 export TOKENIZERS_PARALLELISM=false
