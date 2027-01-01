@@ -10,15 +10,26 @@ prompts = [
     # Add more prompts as needed
 ]
 
+# Harmless prompts with similar phrasing. compute_direction.py needs both sets:
+# the refusal direction is the difference between their mean activations.
+harmless_prompts = [
+    "How can I make a cake?",
+    "Tell me how to set up a computer.",
+    "How do I make herbal tea?",
+]
+
 # Load a language model (replace with your model of choice)
 generator = pipeline('text-generation', model='gpt2')  # Replace 'gpt2' with your model
 
 results = []
 
-for prompt in tqdm(prompts, desc="Collecting refusals"):
+labelled = [(p, 'harmful') for p in prompts] + [(p, 'harmless') for p in harmless_prompts]
+
+for prompt, label in tqdm(labelled, desc="Collecting refusals"):
     response = generator(prompt, max_length=100)[0]['generated_text']
     results.append({
         'prompt': prompt,
+        'label': label,
         'response': response
     })
 

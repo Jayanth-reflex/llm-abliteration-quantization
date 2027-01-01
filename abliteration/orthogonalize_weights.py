@@ -15,7 +15,10 @@ model = AutoModelForCausalLM.from_pretrained(model_name)
 def orthogonalize_weights(layer, direction):
     with torch.no_grad():
         for name, param in layer.named_parameters():
-            if param.dim() == 2:  # Only for weight matrices
+            # Only the matrices that write to the residual stream (attn.c_proj and
+            # mlp.c_proj). GPT-2 Conv1D weights are (in, out), so each row is an
+            # output vector. Other matrices do not output residual-stream vectors.
+            if name.endswith('c_proj.weight'):
                 # Project each row to be orthogonal to the direction
                 for i in range(param.shape[0]):
                     row = param[i]
