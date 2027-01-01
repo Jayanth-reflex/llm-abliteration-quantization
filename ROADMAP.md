@@ -365,3 +365,23 @@ We want your input on our roadmap! Share your thoughts:
 </a>
 
 </div>
+
+---
+
+## 🔬 Planned Topics (moved from the README)
+
+There is no code for these yet, except for CLIP in `llm_toolkit/multimodal.py`.
+
+- **Google:** PaLM quantization, Flan-T5 compression, Gemini efficiency
+- **Meta:** LLaMA quantization, Code Llama compression, abliteration based on recent interpretability research
+- **OpenAI:** GPT compression, CLIP efficiency, multimodal optimization
+- **Academic:** hardware-aware quantization (MIT), efficient transformer architectures (UC Berkeley), compression techniques (CMU), human-centered AI optimization (Stanford)
+- **Methods:** [QuIP#](https://arxiv.org/abs/2402.04396), MoE quantization
+
+### Research questions
+- How does quantization change refusal behavior?
+- Can abliteration target one topic and keep the other capabilities?
+- Can the vision and language parts of a model use different precision without losing alignment between them?
+
+### Planned projects
+Translation platform, content moderator, research assistant and edge AI system. See [practical projects](practical_projects/README.md).

@@ -20,6 +20,11 @@ See [`docs/research_audit_2027-01.md`](docs/research_audit_2027-01.md) for the f
 
 ### Added
 - Offline tests in `tests/`
+- Test workflow, issue and pull request templates, `CITATION.cff`
+
+### Rewritten
+- `README.md` is shorter and lists only what exists. Planned topics moved to `ROADMAP.md`. Descriptions of features that are not in the repository were removed: adaptive difficulty, progress analytics, AI recommendations, badges and certifications, industry partnerships, "enterprise-grade" and "production-ready"
+- `CONTRIBUTING.md` describes the real setup and tests. Removed: `requirements-dev.txt`, pre-commit, unit and integration test folders, mentorship, office hours, hackathons, conference, Discord and the research email address, none of which could be confirmed
 
 ### Known errors in the 2.0.0 entry below
 The 2.0.0 entry is kept as written. QuIP#, E8P and MoE quantization, the Docker image and "25+ papers" are not in the repository, no source was found for an "E8P" paper, and the benchmark table has no source.
