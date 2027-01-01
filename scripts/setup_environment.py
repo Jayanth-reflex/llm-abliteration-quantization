@@ -94,7 +94,6 @@ class EnvironmentSetup:
             "peft": "0.6.0",
             "datasets": "2.14.0",
             "evaluate": "0.4.0",
-            "scikit-learn": "1.0.0",
             "matplotlib": "3.5.0",
             "seaborn": "0.11.0",
             "pandas": "1.3.0",
@@ -380,7 +379,7 @@ class EnvironmentSetup:
         
         missing_packages = []
         # Packages whose import name differs from their PyPI name
-        import_names = {"scikit-learn": "sklearn", "pillow": "PIL", "protobuf": "google.protobuf"}
+        import_names = {"pillow": "PIL", "protobuf": "google.protobuf"}
         
         for package in self.requirements:
             try:
