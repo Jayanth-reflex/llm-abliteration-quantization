@@ -5,7 +5,7 @@ Welcome to the LLM Optimization Toolkit! This guide will get you up and running 
 ## 📋 Prerequisites
 
 ### System Requirements
-- **Python**: 3.8+ (3.10+ recommended)
+- **Python**: 3.11+ (needed by current PEFT, Transformers and GPTQModel)
 - **GPU**: NVIDIA GPU with 8GB+ VRAM (optional but recommended)
 - **RAM**: 16GB+ system memory
 - **Storage**: 10GB+ free space
@@ -22,11 +22,11 @@ Welcome to the LLM Optimization Toolkit! This guide will get you up and running 
 ### Option 1: Quick Install (Recommended)
 ```bash
 # Clone the repository
-git clone https://github.com/your-repo/llm-optimization
-cd llm-optimization
+git clone https://github.com/Jayanth-reflex/llm-abliteration-quantization
+cd llm-abliteration-quantization
 
 # Install with conda (recommended)
-conda create -n llm-opt python=3.10
+conda create -n llm-opt python=3.11
 conda activate llm-opt
 pip install -r requirements.txt
 
@@ -37,26 +37,16 @@ python -m llm_toolkit --version
 ### Option 2: Development Install
 ```bash
 # For contributors and advanced users
-git clone https://github.com/your-repo/llm-optimization
-cd llm-optimization
+git clone https://github.com/Jayanth-reflex/llm-abliteration-quantization
+cd llm-abliteration-quantization
 
-# Install in development mode
-pip install -e .
-pip install -r requirements-dev.txt
+pip install -r requirements.txt pytest
 
-# Run tests
-pytest tests/
+# Run tests (small random models, no downloads, CPU is enough)
+python -m pytest tests/
 ```
 
-### Option 3: Docker Install
-```bash
-# Pull pre-built image
-docker pull llm-optimization:latest
-
-# Or build locally
-docker build -t llm-optimization .
-docker run -it --gpus all llm-optimization
-```
+### Option 3: Docker Install (planned)
 
 ## 🎯 Your First 5 Minutes
 
@@ -92,11 +82,14 @@ print(tokenizer.decode(outputs[0], skip_special_tokens=True))
 ### 4. Compare Methods (1.5 minutes)
 ```bash
 # Try different quantization methods
-python -m llm_toolkit quantize --model facebook/opt-125m --method gptq --bits 4
+python -m llm_toolkit quantize --model facebook/opt-125m --method int8 --bits 8
 python -m llm_toolkit quantize --model facebook/opt-125m --method awq --bits 4
 
-# Compare results
-python scripts/compare_models.py --models ./opt-125m-* --benchmark speed memory quality
+# GPTQ needs "pip install gptqmodel" and a model stored as safetensors
+python -m llm_toolkit quantize --model HuggingFaceTB/SmolLM2-135M-Instruct --method gptq --bits 4
+
+# Compare models
+python tools/model_analyzer.py --compare gpt2,distilgpt2 --metric performance
 ```
 
 ## 🎓 Learning Paths
@@ -108,32 +101,22 @@ cd tutorials/beginner/
 
 # Interactive tutorial
 jupyter notebook 01_quantization_basics.ipynb
-jupyter notebook 02_your_first_quantization.ipynb
-jupyter notebook 03_understanding_results.ipynb
+# 02_your_first_quantization.ipynb and 03_understanding_results.ipynb are planned
 ```
 
 ### Path 2: Intermediate Developer (4-8 hours)
 ```bash
-# For developers with ML experience
-cd tutorials/intermediate/
-
-# Advanced techniques
-jupyter notebook 01_advanced_quantization.ipynb
-jupyter notebook 02_abliteration_basics.ipynb
-jupyter notebook 03_multimodal_optimization.ipynb
-jupyter notebook 04_custom_implementations.ipynb
+# Notebooks are planned. Until then, read and run the scripts:
+python advanced_quantization/awq_implementation.py
+python educational_content/paper_implementations/core/qlora_paper.py
 ```
 
 ### Path 3: Research/Advanced (8+ hours)
 ```bash
-# For researchers and advanced practitioners
-cd tutorials/advanced/
-
-# Research-level content
-jupyter notebook 01_paper_implementations.ipynb
-jupyter notebook 02_novel_techniques.ipynb
-jupyter notebook 03_benchmarking_suite.ipynb
-jupyter notebook 04_contributing_research.ipynb
+# Notebooks are planned. Until then, read and run the scripts:
+python research_2024/bitnet_implementation.py
+python research_extensions/combined_optimization.py
+python benchmarks/comprehensive_benchmark.py
 ```
 
 ## 🔥 Common Use Cases
@@ -152,18 +135,18 @@ python -m llm_toolkit quantize \
 
 ### Use Case 2: Remove Model Refusals for Research
 ```bash
-# Abliterate safety filters for research purposes
+# Ablate the refusal direction for research purposes (use a chat model that refuses)
 python -m llm_toolkit abliterate \
-    --model microsoft/DialoGPT-medium \
+    --model HuggingFaceTB/SmolLM2-135M-Instruct \
     --method selective \
     --strength 0.8 \
     --target-topics harmful illegal \
-    --output ./dialogpt-abliterated
+    --output ./smollm2-abliterated
 ```
 
 ### Use Case 3: Optimize Multimodal Models
 ```bash
-# Optimize CLIP for faster inference
+# Simulate low precision in CLIP (the saved model is not smaller or faster)
 python -m llm_toolkit multimodal \
     --model openai/clip-vit-base-patch32 \
     --optimize both \
@@ -172,7 +155,7 @@ python -m llm_toolkit multimodal \
     --output ./clip-optimized
 ```
 
-### Use Case 4: Distributed Training Setup
+### Use Case 4: Distributed Quantization (experimental, not tested on more than one GPU)
 ```bash
 # Distribute large model across multiple GPUs
 python -m llm_toolkit distributed \
@@ -187,45 +170,33 @@ python -m llm_toolkit distributed \
 
 ### Model Information
 ```bash
-# Get model info
-python -m llm_toolkit info --model facebook/opt-350m
+# Architecture, memory and latency of a model
+python tools/model_analyzer.py --model facebook/opt-125m
 
 # Compare models
-python -m llm_toolkit compare --models model1 model2 model3
-
-# Benchmark model
-python -m llm_toolkit benchmark --model ./my_model --tasks speed memory quality
-```
-
-### Batch Processing
-```bash
-# Process multiple models
-python -m llm_toolkit batch-quantize \
-    --models facebook/opt-125m facebook/opt-350m \
-    --method qlora \
-    --bits 4
-
-# Batch abliteration
-python -m llm_toolkit batch-abliterate \
-    --models gpt2 gpt2-medium \
-    --strength 0.8
+python tools/model_analyzer.py --compare gpt2,distilgpt2
 ```
 
 ### Advanced Options
 ```bash
 # Custom calibration data
 python -m llm_toolkit quantize \
-    --model facebook/opt-350m \
+    --model HuggingFaceTB/SmolLM2-135M-Instruct \
     --method gptq \
     --calibration-data ./my_calibration.json \
     --group-size 64
 
 # Selective abliteration with custom topics
 python -m llm_toolkit abliterate \
-    --model gpt2 \
+    --model HuggingFaceTB/SmolLM2-135M-Instruct \
     --method selective \
-    --refusal-data ./custom_refusals.json \
-    --target-topics violence drugs weapons
+    --target-topics violence illegal harmful
+
+# Your own prompt pairs ("refusal_prompt", "normal_prompt"); not used by "selective"
+python -m llm_toolkit abliterate \
+    --model HuggingFaceTB/SmolLM2-135M-Instruct \
+    --method orthogonal \
+    --refusal-data ./custom_refusals.json
 ```
 
 ## 🔍 Troubleshooting
@@ -234,12 +205,8 @@ python -m llm_toolkit abliterate \
 
 #### Issue 1: CUDA Out of Memory
 ```bash
-# Solution: Use smaller batch size or model sharding
-python -m llm_toolkit quantize \
-    --model facebook/opt-350m \
-    --method qlora \
-    --batch-size 1 \
-    --device-map auto
+# Solution: use 4-bit loading or a smaller model
+python -m llm_toolkit quantize --model facebook/opt-125m --method qlora --bits 4
 ```
 
 #### Issue 2: Import Errors
@@ -257,8 +224,6 @@ python -c "import torch; print(torch.cuda.is_available())"
 export CUDA_LAUNCH_BLOCKING=0
 export TOKENIZERS_PARALLELISM=true
 
-# Use faster methods
-python -m llm_toolkit quantize --method awq  # Usually faster than GPTQ
 ```
 
 ### Getting Help
@@ -268,28 +233,17 @@ python -m llm_toolkit --help
 python -m llm_toolkit quantize --help
 
 # Verbose output for debugging
-python -m llm_toolkit quantize --model facebook/opt-125m --verbose
+python -m llm_toolkit --verbose quantize --model facebook/opt-125m
 
 # Check system compatibility
-python scripts/check_system.py
+python scripts/setup_environment.py --mode check-only
 ```
 
 ## 📊 Performance Expectations
 
-### Quantization Results (Typical)
-| Model Size | Original | 4-bit | 8-bit | Speed | Quality |
-|------------|----------|-------|-------|-------|---------|
-| 125M | 500MB | 125MB | 250MB | 2x | 98% |
-| 350M | 1.4GB | 350MB | 700MB | 2.5x | 97% |
-| 1.3B | 5.2GB | 1.3GB | 2.6GB | 3x | 96% |
-| 7B | 28GB | 7GB | 14GB | 4x | 95% |
+Weight memory follows from the number of bits: 4 bytes per parameter in FP32, 2 in FP16, about 1 in INT8 and about 0.5 in 4-bit. Embeddings, norms and quantization constants add to this, so small models shrink less than 4x from FP16.
 
-### Hardware Performance
-| GPU | Model Size | Method | Time | Memory |
-|-----|------------|--------|------|--------|
-| RTX 3080 | 7B | QLoRA | 15min | 12GB |
-| RTX 4090 | 13B | GPTQ | 25min | 20GB |
-| A100 | 30B | AWQ | 45min | 40GB |
+Speed and quality depend on the model, method and hardware. Quantized models can be slower than FP16, for example on CPU. Measure your own setup with `benchmarks/comprehensive_benchmark.py`.
 
 ## 🎯 Next Steps
 
@@ -305,12 +259,12 @@ python scripts/check_system.py
 
 ### For Researchers
 1. Review [Research Extensions](../research_extensions/)
-2. Implement [Novel Techniques](../tutorials/advanced/novel_techniques.ipynb)
+2. Implement Novel Techniques (planned)
 3. Submit [Research Contributions](../CONTRIBUTING.md#research-contributions)
 
 ## 📚 Additional Resources
 
-- **Documentation**: [Full Documentation](./index.md)
+- **Documentation**: Full Documentation (planned)
 - **API Reference**: [API Docs](./api/)
 - **Examples**: [Code Examples](../examples/)
 - **Tutorials**: [Tutorial Index](../tutorials/)

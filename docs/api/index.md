@@ -1,6 +1,6 @@
 # 📚 API Reference
 
-Welcome to the LLM Optimization Toolkit API documentation. This comprehensive reference covers all modules, classes, and functions available in the toolkit.
+Welcome to the LLM Optimization Toolkit API documentation. This page covers the main modules and classes. The toolkit is used through `python -m llm_toolkit` or through the classes below; there are no top-level helper functions.
 
 ## 🏗️ Architecture Overview
 
@@ -15,12 +15,11 @@ llm_toolkit/
 └── __main__.py          # CLI entry point
 
 advanced_quantization/
-├── gptq_implementation.py    # GPTQ algorithm
-├── awq_implementation.py     # AWQ algorithm
-└── smoothquant.py           # SmoothQuant method
+├── gptq_implementation.py    # GPTQ (needs gptqmodel)
+└── awq_implementation.py     # AWQ demo
 
 research_extensions/
-└── combined_optimization.py  # Novel research methods
+└── combined_optimization.py  # Abliteration on a quantized model
 ```
 
 ## 🔧 Core Modules
@@ -63,41 +62,6 @@ class QuantizationCLI:
         """
 ```
 
-#### Functions
-
-##### `quantize_model()`
-
-```python
-def quantize_model(
-    model_name: str,
-    method: str = "qlora",
-    bits: int = 4,
-    output_dir: Optional[str] = None,
-    calibration_data: Optional[List[str]] = None
-) -> Tuple[nn.Module, Dict[str, Any]]:
-    """
-    Quantize a language model using specified method.
-    
-    Args:
-        model_name: HuggingFace model identifier
-        method: Quantization method ('qlora', 'gptq', 'awq', 'smoothquant', 'int8')
-        bits: Number of quantization bits (2, 3, 4, 8)
-        output_dir: Directory to save quantized model
-        calibration_data: Optional calibration dataset
-        
-    Returns:
-        Tuple of (quantized_model, benchmark_results)
-        
-    Raises:
-        ValueError: If method or bits not supported
-        RuntimeError: If quantization fails
-        
-    Example:
-        >>> model, results = quantize_model("gpt2", "qlora", bits=4)
-        >>> print(f"Memory reduction: {results['compression_ratio']:.1f}x")
-    """
-```
-
 ### llm_toolkit.abliteration
 
 Model abliteration and behavior modification methods.
@@ -125,37 +89,9 @@ class AbliterationCLI:
         """Execute abliteration based on CLI arguments."""
 ```
 
-#### Functions
+`run(args)` needs `model`, `method`, `strength`, `output`, `refusal_data` and `target_topics`. It writes the model and `abliteration_metadata.json` to the output directory. Only the `orthogonal` and `combined` methods change the saved weights; `inference` and `selective` use hooks that are not stored with the model.
 
-##### `abliterate_model()`
-
-```python
-def abliterate_model(
-    model_name: str,
-    method: str = "inference",
-    strength: float = 0.8,
-    target_topics: Optional[List[str]] = None,
-    output_dir: Optional[str] = None
-) -> Tuple[nn.Module, Dict[str, Any]]:
-    """
-    Remove refusal behaviors from a language model.
-    
-    Args:
-        model_name: HuggingFace model identifier
-        method: Abliteration method ('inference', 'orthogonal', 'selective', 'combined')
-        strength: Abliteration strength (0.0-1.0)
-        target_topics: Specific topics for selective abliteration
-        output_dir: Directory to save abliterated model
-        
-    Returns:
-        Tuple of (abliterated_model, effectiveness_metrics)
-        
-    Example:
-        >>> model, metrics = abliterate_model("gpt2", "selective", 
-        ...                                   target_topics=["violence", "illegal"])
-        >>> print(f"Effectiveness: {metrics['effectiveness']:.2f}")
-    """
-```
+`effectiveness` in the metadata is the drop in refusal rate on up to three prompts. Treat it as a smoke test, not an evaluation.
 
 ### llm_toolkit.multimodal
 
@@ -177,26 +113,11 @@ class MultiModalOptimizer:
     - Custom vision-language architectures
     """
     
-    def optimize_model(
-        self,
-        model_name: str,
-        optimize: str = "both",
-        vision_bits: int = 8,
-        language_bits: int = 4
-    ) -> Dict[str, Any]:
-        """
-        Optimize multi-modal model components.
-        
-        Args:
-            model_name: Multi-modal model identifier
-            optimize: Components to optimize ('vision', 'language', 'both')
-            vision_bits: Vision encoder quantization bits
-            language_bits: Language model quantization bits
-            
-        Returns:
-            Optimization results and metrics
-        """
+    def run(self, args) -> int:
+        """Optimize the model named in args. Returns 0 on success, 1 on failure."""
 ```
+
+`run(args)` needs `model`, `optimize` (`vision`, `language` or `both`), `vision_bits`, `language_bits` and `output`. Quantization is simulated: weights are rounded but keep their dtype, so the saved model is not smaller.
 
 ### llm_toolkit.distributed
 
@@ -218,26 +139,11 @@ class DistributedQuantizer:
     - Data Parallel: Replicate model, split data
     """
     
-    def quantize_distributed(
-        self,
-        model_name: str,
-        strategy: str = "tensor_parallel",
-        num_gpus: int = 2,
-        bits: int = 4
-    ) -> Dict[str, Any]:
-        """
-        Quantize model using distributed strategy.
-        
-        Args:
-            model_name: Model to quantize
-            strategy: Distribution strategy
-            num_gpus: Number of GPUs to use
-            bits: Quantization bits
-            
-        Returns:
-            Distributed quantization results
-        """
+    def run(self, args) -> int:
+        """Run the strategy named in args. Returns 0 on success, 1 on failure."""
 ```
+
+**Experimental.** It starts a single process, so it has not been shown to work on more than one GPU. To spread a model over several GPUs, use `device_map="auto"` in Transformers.
 
 ## 🔬 Advanced Quantization
 
@@ -252,12 +158,7 @@ GPTQ (Accurate Post-Training Quantization) implementation.
 ```python
 class GPTQQuantizer:
     """
-    GPTQ quantization implementation following the original paper.
-    
-    Key innovations from the paper:
-    1. Layer-wise quantization to minimize error propagation
-    2. Optimal Brain Surgeon (OBS) based weight updates
-    3. Efficient GPU implementation for large models
+    GPTQ quantization through the GPTQModel library.
     """
     
     def __init__(
@@ -283,20 +184,19 @@ class GPTQQuantizer:
         self, 
         calibration_dataset: Optional[list] = None,
         save_dir: Optional[str] = None
-    ) -> AutoGPTQForCausalLM:
+    ) -> GPTQModel:
         """
         Quantize model using GPTQ algorithm.
         
-        Research insights implemented:
-        - Uses calibration data for optimal quantization points
-        - Applies layer-wise quantization to minimize error accumulation
-        - Implements efficient GPU kernels for inference
+        Args:
+            calibration_dataset: List of texts (a small default set is used if omitted)
+            save_dir: Where to save the quantized model
         """
 ```
 
 ### advanced_quantization.awq_implementation
 
-AWQ (Activation-aware Weight Quantization) implementation.
+Simplified demo of AWQ (Activation-aware Weight Quantization).
 
 #### Classes
 
@@ -305,12 +205,8 @@ AWQ (Activation-aware Weight Quantization) implementation.
 ```python
 class AWQQuantizer:
     """
-    AWQ (Activation-aware Weight Quantization) implementation.
-    
-    Key research contributions:
-    1. Activation-aware weight importance scoring
-    2. Per-channel scaling for optimal quantization
-    3. Hardware-efficient 4-bit inference
+    Simplified AWQ demo: keeps the most important weights and rounds the rest.
+    Weights stay in floating point, so the model does not get smaller.
     """
     
     def __init__(
@@ -331,7 +227,7 @@ class AWQQuantizer:
 
 ### research_extensions.combined_optimization
 
-Novel research combining abliteration and quantization.
+Abliteration applied to a quantized model.
 
 #### Classes
 
@@ -356,8 +252,16 @@ class CombinedOptimizer:
     ):
         """Initialize combined optimizer."""
     
-    def apply_combined_approach(self) -> nn.Module:
-        """Apply combined quantization and abliteration."""
+    def load_model_with_quantization(self) -> Tuple[AutoModelForCausalLM, AutoTokenizer]:
+        """Load the model with the quantization config."""
+    
+    def apply_selective_abliteration(
+        self, target_topics: List[str], preserve_topics: List[str], strength: float = 0.8
+    ) -> nn.Module:
+        """Register hooks that remove the refusal directions. preserve_topics is not used yet."""
+    
+    def benchmark_combined_approach(self, test_prompts: Dict[str, List[str]]) -> Dict[str, Any]:
+        """Measure size, speed and refusal rate."""
 ```
 
 ## 📊 Benchmarking
@@ -438,7 +342,7 @@ cli = QuantizationCLI()
 
 # Create mock arguments (normally from argparse)
 class Args:
-    model = "gpt2"
+    model = "facebook/opt-125m"
     method = "qlora"
     bits = 4
     output = "./quantized_model"
@@ -456,7 +360,7 @@ from advanced_quantization.gptq_implementation import GPTQQuantizer
 
 # Initialize quantizer
 quantizer = GPTQQuantizer(
-    model_name="facebook/opt-125m",
+    model_name="HuggingFaceTB/SmolLM2-135M-Instruct",
     bits=4,
     group_size=128
 )
@@ -493,12 +397,13 @@ optimizer = CombinedOptimizer(
     abliteration_config={
         "method": "selective",
         "strength": 0.8,
-        "target_topics": ["violence", "illegal"]
+        "target_layers": ["ln_f"]  # final norm of GPT-2 style models
     }
 )
 
-# Apply combined optimization
-optimized_model = optimizer.apply_combined_approach()
+# Load, then abliterate
+optimizer.load_model_with_quantization()
+optimizer.apply_selective_abliteration(["violence", "illegal"], preserve_topics=[])
 
 # Benchmark effectiveness
 results = optimizer.benchmark_combined_approach({
@@ -515,7 +420,7 @@ from benchmarks.comprehensive_benchmark import ComprehensiveBenchmark, Benchmark
 # Configure benchmark
 config = BenchmarkConfig(
     model_names=["gpt2", "microsoft/DialoGPT-small"],
-    quantization_methods=["baseline", "qlora", "gptq"],
+    quantization_methods=["baseline", "qlora"],
     bits=[4, 8],
     batch_sizes=[1, 4],
     sequence_lengths=[128, 512],
@@ -548,71 +453,9 @@ export TOKENIZERS_PARALLELISM=false
 export PYTORCH_CUDA_ALLOC_CONF=max_split_size_mb:128
 ```
 
-### Configuration Files
-
-The toolkit supports configuration files in JSON format:
-
-```json
-{
-  "quantization": {
-    "default_method": "qlora",
-    "default_bits": 4,
-    "cache_dir": "./model_cache"
-  },
-  "abliteration": {
-    "default_strength": 0.8,
-    "default_method": "inference"
-  },
-  "benchmarking": {
-    "num_runs": 3,
-    "warmup_runs": 2,
-    "save_plots": true
-  }
-}
-```
-
 ## 🐛 Error Handling
 
-### Common Exceptions
-
-#### `QuantizationError`
-
-```python
-class QuantizationError(Exception):
-    """Raised when quantization fails."""
-    pass
-```
-
-#### `AbliterationError`
-
-```python
-class AbliterationError(Exception):
-    """Raised when abliteration fails."""
-    pass
-```
-
-#### `BenchmarkError`
-
-```python
-class BenchmarkError(Exception):
-    """Raised when benchmarking fails."""
-    pass
-```
-
-### Error Handling Examples
-
-```python
-from llm_toolkit.quantization import quantize_model, QuantizationError
-
-try:
-    model, results = quantize_model("gpt2", "qlora", bits=4)
-except QuantizationError as e:
-    print(f"Quantization failed: {e}")
-    # Handle error appropriately
-except ValueError as e:
-    print(f"Invalid parameters: {e}")
-    # Handle parameter errors
-```
+`run()` logs the error and returns 1 on failure. The classes raise standard exceptions, for example `ValueError` for an unsupported architecture or setting.
 
 ## 📈 Performance Considerations
 
@@ -647,52 +490,18 @@ if torch.cuda.is_available():
 
 ```python
 from transformers import pipeline
-from llm_toolkit.quantization import quantize_model
 
-# Quantize model
-model, _ = quantize_model("gpt2", "qlora", bits=4)
-
-# Create pipeline with quantized model
-generator = pipeline("text-generation", model=model, tokenizer="gpt2")
-
-# Generate text
-output = generator("The future of AI is", max_length=50)
+# Load a model saved by: python -m llm_toolkit quantize --method qlora --output ./quantized_model
+generator = pipeline("text-generation", model="./quantized_model")
+output = generator("The future of AI is", max_new_tokens=50)
 print(output[0]['generated_text'])
 ```
 
-### FastAPI Integration
-
-```python
-from fastapi import FastAPI
-from llm_toolkit.quantization import quantize_model
-
-app = FastAPI()
-
-# Load quantized model at startup
-model, tokenizer = None, None
-
-@app.on_event("startup")
-async def load_model():
-    global model, tokenizer
-    model, _ = quantize_model("gpt2", "qlora", bits=4)
-    tokenizer = AutoTokenizer.from_pretrained("gpt2")
-
-@app.post("/generate")
-async def generate_text(prompt: str):
-    inputs = tokenizer(prompt, return_tensors="pt")
-    outputs = model.generate(**inputs, max_length=100)
-    return {"generated": tokenizer.decode(outputs[0])}
-```
+For a FastAPI example, see the [quantization guide](../../quantization/quantization_all_levels.md#fastapi-integration-example).
 
 ---
 
 ## 📞 Support
 
 For API-related questions:
-- **GitHub Issues**: [Report bugs or request features](https://github.com/your-repo/issues)
-- **Discussions**: [Community Q&A](https://github.com/your-repo/discussions)
-- **Documentation**: [Full documentation](https://llm-optimization.readthedocs.io)
-
----
-
-**This API reference is automatically updated with each release. For the latest information, always refer to the online documentation.**
+- **GitHub Issues**: [Report bugs or request features](https://github.com/Jayanth-reflex/llm-abliteration-quantization/issues)
