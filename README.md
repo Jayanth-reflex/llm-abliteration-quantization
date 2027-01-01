@@ -86,7 +86,7 @@ streamlit run examples/interactive/model_comparison_dashboard.py
 
 ### Google Colab
 
-- [`examples/colab_final_model.ipynb`](examples/colab_final_model.ipynb) builds one final model: baseline, QLoRA fine-tuning, merge, GPTQ, release checks and model card. [Open it in Colab](https://colab.research.google.com/github/Jayanth-reflex/llm-abliteration-quantization/blob/main/examples/colab_final_model.ipynb).
+- [`examples/colab_final_model.ipynb`](examples/colab_final_model.ipynb) builds one final model from Qwen3.5-4B: baseline, QLoRA fine-tuning, merge, GPTQ, release checks and model card. It trains on five full datasets (game theory, the 2023 Indian criminal laws, survival, medicine and first aid), 33,842 examples with 2.2% held back for testing. Needs an L4 GPU or better; not run on a GPU yet. [Open it in Colab](https://colab.research.google.com/github/Jayanth-reflex/llm-abliteration-quantization/blob/main/examples/colab_final_model.ipynb).
 - [`examples/colab_gpu_test.ipynb`](examples/colab_gpu_test.ipynb) tests INT8, NF4, GPTQ, abliteration and a short QLoRA fine-tuning separately, each from the original model. [Open it in Colab](https://colab.research.google.com/github/Jayanth-reflex/llm-abliteration-quantization/blob/main/examples/colab_gpu_test.ipynb).
 
 ## What is implemented
