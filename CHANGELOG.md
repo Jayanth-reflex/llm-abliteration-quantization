@@ -20,6 +20,7 @@ See [`docs/research_audit_2027-01.md`](docs/research_audit_2027-01.md) for the f
 
 ### Added
 - Offline tests in `tests/`
+- `examples/colab_gpu_test.ipynb`, a GPU test for Google Colab, and its first CPU results in `README.md`
 - Test workflow, issue and pull request templates, `CITATION.cff`
 
 ### Rewritten
