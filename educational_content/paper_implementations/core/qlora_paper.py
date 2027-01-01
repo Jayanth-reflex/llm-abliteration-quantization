@@ -4,15 +4,15 @@ QLoRA: Efficient Finetuning of Quantized LLMs - Complete Paper Implementation
 Paper: Dettmers et al. (2023) - https://arxiv.org/abs/2305.14314
 "QLoRA: Efficient Finetuning of Quantized LLMs"
 
-This implementation faithfully reproduces the QLoRA paper's methodology,
-including all key innovations and experimental setups described in the paper.
+This file loads a model with the paper's QLoRA configuration and demonstrates
+its building blocks. It does not train, and it does not reproduce the paper's results.
 
-Key Contributions Implemented:
+Implemented:
 1. 4-bit NormalFloat (NF4) quantization
-2. Double quantization for memory efficiency  
-3. Paged optimizers for memory management
-4. LoRA adapters for parameter-efficient fine-tuning
-5. Complete experimental reproduction
+2. Double quantization for memory efficiency
+3. LoRA adapters for parameter-efficient fine-tuning
+
+Not implemented: paged optimizers, finetuning runs and the paper's benchmarks.
 """
 
 import torch
@@ -39,9 +39,9 @@ logger = logging.getLogger(__name__)
 
 class QLoRAPaperImplementation:
     """
-    Complete implementation of QLoRA paper methodology.
+    QLoRA model setup and demonstrations of NF4 and double quantization.
     
-    Paper Abstract Implementation:
+    From the paper's abstract:
     "We present QLoRA, an efficient finetuning approach that reduces memory usage 
     enough to finetune a 65B parameter model on a single 48GB GPU while preserving 
     full 16-bit finetuning task performance."
@@ -77,12 +77,9 @@ class QLoRAPaperImplementation:
                 task_type=TaskType.CAUSAL_LM,
                 r=64,                    # Paper's rank choice
                 lora_alpha=16,          # Paper's alpha value  
-                lora_dropout=0.1,       # Paper's dropout rate
+                lora_dropout=0.1,       # Paper's rate for models up to 13B (0.05 above)
                 bias="none",            # Paper doesn't use bias
-                target_modules=[        # Paper targets these modules
-                    "q_proj", "k_proj", "v_proj", "o_proj",
-                    "gate_proj", "up_proj", "down_proj"
-                ]
+                target_modules="all-linear"  # Paper: "all linear layers of the base model"
             )
         
         self.model = None
@@ -93,8 +90,8 @@ class QLoRAPaperImplementation:
         """
         Load model exactly as described in the QLoRA paper.
         
-        Paper Quote: "We use 4-bit quantization with the NF4 data type and 
-        double quantization as described in Section 3."
+        From the paper's experiments: "In all our experiments we use NF4 with double
+        quantization and bf16 computation datatype."
         """
         logger.info(f"Loading model with QLoRA paper configuration: {self.model_name}")
         
@@ -127,13 +124,8 @@ class QLoRAPaperImplementation:
         Paper Quote: "QLoRA reduces the average memory requirements of finetuning 
         a 65B parameter model from >780GB of GPU memory to <48GB"
         """
-        trainable_params = 0
-        all_param = 0
-        
-        for _, param in self.model.named_parameters():
-            all_param += param.numel()
-            if param.requires_grad:
-                trainable_params += param.numel()
+        # PEFT's count handles 4-bit weights, which pack two parameters per element
+        trainable_params, all_param = self.model.get_nb_trainable_parameters()
         
         percentage = 100 * trainable_params / all_param
         
@@ -150,24 +142,29 @@ class QLoRAPaperImplementation:
         """
         Demonstrate NF4 quantization as described in the paper.
         
-        Paper Section 3.2: "We propose two contributions: 4-bit NormalFloat (NF4), 
-        a new data type that is information theoretically optimal for normally 
-        distributed weights"
+        The paper introduces NF4 as a data type that is information-theoretically
+        optimal for normally distributed weights. Both methods below use blocks of 64
+        weights, each scaled by its largest absolute value, so that only the placement
+        of the levels differs.
         """
-        logger.info("Demonstrating NF4 quantization (Paper Section 3.2)")
+        logger.info("Demonstrating NF4 quantization")
         
         # Generate normally distributed weights (typical of neural networks)
         weights = torch.randn(1000, 1000) * 0.1  # Typical weight scale
         
+        blocks = weights.reshape(-1, 64)
+        scale = blocks.abs().amax(dim=1, keepdim=True)
+        
+        def quantize_to(levels):
+            # Round each scaled weight to the nearest level
+            boundaries = (levels[1:] + levels[:-1]) / 2
+            return levels[torch.bucketize(blocks / scale, boundaries)] * scale
+        
         # Demonstrate different quantization approaches
         results = {}
         
-        # 1. Standard 4-bit uniform quantization
-        w_min, w_max = weights.min(), weights.max()
-        scale = (w_max - w_min) / 15  # 4-bit = 16 levels (0-15)
-        uniform_quant = torch.round((weights - w_min) / scale).clamp(0, 15)
-        uniform_dequant = uniform_quant * scale + w_min
-        uniform_error = F.mse_loss(weights, uniform_dequant)
+        # 1. Uniform 4-bit quantization: 16 evenly spaced levels
+        uniform_error = F.mse_loss(blocks, quantize_to(torch.linspace(-1, 1, 16)))
         
         # 2. NF4 quantization (paper's approach)
         # NF4 levels optimized for normal distribution
@@ -178,16 +175,7 @@ class QLoRAPaperImplementation:
             0.44070982933044434, 0.5626170039176941, 0.7229568362236023, 1.0
         ])
         
-        # Quantize to NF4
-        abs_weights = weights.abs()
-        sign = weights.sign()
-        
-        # Find closest NF4 level for each weight
-        nf4_indices = torch.searchsorted(nf4_levels, abs_weights.flatten())
-        nf4_indices = nf4_indices.clamp(0, len(nf4_levels) - 1)
-        
-        nf4_quant = nf4_levels[nf4_indices].reshape(weights.shape) * sign
-        nf4_error = F.mse_loss(weights, nf4_quant)
+        nf4_error = F.mse_loss(blocks, quantize_to(nf4_levels))
         
         results = {
             "uniform_quantization_error": float(uniform_error),
@@ -207,10 +195,11 @@ class QLoRAPaperImplementation:
         """
         Demonstrate double quantization as described in the paper.
         
-        Paper Section 3.3: "Since the quantization constants also consume memory, 
-        we also quantize the quantization constants for additional memory savings."
+        From the paper: "We introduce Double Quantization (DQ), the process of quantizing
+        the quantization constants for additional memory savings." It reports a drop from
+        0.5 to 0.127 bits per parameter, a saving of 0.373 bits.
         """
-        logger.info("Demonstrating double quantization (Paper Section 3.3)")
+        logger.info("Demonstrating double quantization")
         
         # Simulate quantization constants for a large model
         # Each group of 64 weights has one quantization constant
@@ -242,7 +231,8 @@ class QLoRAPaperImplementation:
             "fp32_constants_memory_mb": constants_memory_fp32 / (1024**2),
             "double_quant_memory_mb": total_double_quant_memory / (1024**2),
             "memory_savings_mb": memory_savings / (1024**2),
-            "savings_percentage": savings_percentage
+            "savings_percentage": savings_percentage,
+            "savings_bits_per_param": memory_savings * 8 / model_size
         }
         
         logger.info(f"FP32 constants memory: {constants_memory_fp32/(1024**2):.2f} MB")
@@ -253,12 +243,7 @@ class QLoRAPaperImplementation:
     
     def run_paper_experiments(self) -> Dict[str, Any]:
         """
-        Run key experiments from the QLoRA paper.
-        
-        Paper experiments include:
-        1. Memory usage analysis
-        2. Performance comparison with full fine-tuning
-        3. Scaling analysis across model sizes
+        Run the demonstrations in this file. These are not the paper's experiments.
         """
         logger.info("Running QLoRA paper experiments...")
         
@@ -267,7 +252,7 @@ class QLoRAPaperImplementation:
         
         experiments = {}
         
-        # Experiment 1: Memory usage analysis (Table 1 in paper)
+        # Experiment 1: Memory usage analysis
         experiments["memory_analysis"] = self._analyze_memory_usage()
         
         # Experiment 2: NF4 vs other quantization methods
@@ -283,11 +268,9 @@ class QLoRAPaperImplementation:
     
     def _analyze_memory_usage(self) -> Dict[str, Any]:
         """
-        Analyze memory usage as reported in the paper.
-        
-        Paper Table 1: Memory usage comparison between different approaches.
+        Compare the memory of the loaded weights with an FP32 copy of the base model.
         """
-        logger.info("Analyzing memory usage (Paper Table 1)")
+        logger.info("Analyzing memory usage")
         
         # Calculate actual model memory usage
         model_memory = 0
@@ -295,11 +278,11 @@ class QLoRAPaperImplementation:
             model_memory += param.numel() * param.element_size()
         
         # Estimate full precision memory (paper comparison)
-        base_params = sum(p.numel() for p in self.model.base_model.parameters())
+        lora_params, all_params = self.model.get_nb_trainable_parameters()
+        base_params = all_params - lora_params
         full_precision_memory = base_params * 4  # FP32 = 4 bytes per parameter
         
         # LoRA adapter memory
-        lora_params = sum(p.numel() for p in self.model.parameters() if p.requires_grad)
         lora_memory = lora_params * 4  # LoRA adapters in FP32
         
         results = {
@@ -359,7 +342,7 @@ class QLoRAPaperImplementation:
             response = self.tokenizer.decode(outputs[0], skip_special_tokens=True)
             response_length = len(response.split())
             
-            # Simple coherence score (word count / generation time)
+            # Words per second (a speed measure, not a measure of coherence)
             coherence_score = response_length / max(generation_time, 0.001)
             
             performance_metrics["response_lengths"].append(response_length)
@@ -384,12 +367,10 @@ class QLoRAPaperImplementation:
         """
         logger.info("Comparing results with QLoRA paper claims...")
         
-        # Paper claims (approximate values from paper)
+        # Values stated in the paper
         paper_claims = {
-            "memory_reduction_65b": 16.3,  # 780GB -> 48GB for 65B model
-            "nf4_improvement": 2.0,        # Approximate improvement over uniform
-            "double_quant_savings": 0.7,   # Additional memory savings in GB
-            "performance_retention": 0.95   # Approximate performance retention
+            "memory_reduction_65b": 16.3,  # Finetuning a 65B model: >780GB -> <48GB
+            "double_quant_bits_per_param": 0.373
         }
         
         print("\n" + "="*60)
@@ -401,7 +382,7 @@ class QLoRAPaperImplementation:
             memory_results = experiment_results["memory_analysis"]
             print(f"\nMemory Analysis:")
             print(f"  Our memory reduction: {memory_results['memory_reduction_factor']:.1f}x")
-            print(f"  Paper's 65B reduction: {paper_claims['memory_reduction_65b']:.1f}x")
+            print(f"  Paper's 65B reduction: {paper_claims['memory_reduction_65b']:.1f}x (finetuning memory, not weights only)")
             print(f"  Model memory: {memory_results['actual_model_memory_mb']:.2f} MB")
         
         # NF4 quantization comparison
@@ -409,7 +390,6 @@ class QLoRAPaperImplementation:
             nf4_results = experiment_results["nf4_analysis"]
             print(f"\nNF4 Quantization:")
             print(f"  Our NF4 improvement: {nf4_results['nf4_improvement']:.2f}x")
-            print(f"  Paper's expected: ~{paper_claims['nf4_improvement']:.1f}x")
             print(f"  NF4 error: {nf4_results['nf4_quantization_error']:.6f}")
         
         # Double quantization comparison
@@ -418,6 +398,8 @@ class QLoRAPaperImplementation:
             print(f"\nDouble Quantization:")
             print(f"  Our memory savings: {dq_results['memory_savings_mb']:.2f} MB")
             print(f"  Savings percentage: {dq_results['savings_percentage']:.1f}%")
+            print(f"  Savings per parameter: {dq_results['savings_bits_per_param']:.3f} bits "
+                  f"(paper: {paper_claims['double_quant_bits_per_param']:.3f})")
         
         # Performance analysis
         if "performance_analysis" in experiment_results:
@@ -425,7 +407,7 @@ class QLoRAPaperImplementation:
             print(f"\nPerformance Analysis:")
             print(f"  Avg response length: {perf_results['avg_response_length']:.1f} words")
             print(f"  Avg generation time: {perf_results['avg_generation_time']:.3f}s")
-            print(f"  Coherence score: {perf_results['avg_coherence_score']:.2f}")
+            print(f"  Words per second: {perf_results['avg_coherence_score']:.2f}")
         
         print("="*60)
     
@@ -459,9 +441,9 @@ class QLoRAPaperImplementation:
 
 def main():
     """
-    Main function demonstrating complete QLoRA paper reproduction.
+    Main function demonstrating the QLoRA building blocks.
     """
-    print("QLoRA Paper Implementation - Faithful Reproduction")
+    print("QLoRA Paper Implementation - Building Blocks")
     print("Paper: Dettmers et al. (2023) - QLoRA: Efficient Finetuning of Quantized LLMs")
     print("="*80)
     
@@ -483,12 +465,12 @@ def main():
     # Save reproduction
     qlora_impl.save_paper_reproduction("./paper_reproductions/qlora")
     
-    print("\nQLoRA paper reproduction completed!")
-    print("Key innovations successfully implemented:")
+    print("\nQLoRA demonstration completed!")
+    print("Shown:")
     print("✓ 4-bit NormalFloat (NF4) quantization")
     print("✓ Double quantization for memory efficiency")
     print("✓ LoRA adapters for parameter-efficient fine-tuning")
-    print("✓ Memory usage analysis matching paper claims")
+    print("✓ Memory usage analysis")
 
 if __name__ == "__main__":
     main()
