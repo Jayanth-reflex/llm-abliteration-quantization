@@ -124,17 +124,9 @@ python research_2024/bitnet_implementation.py
 - Python 3.11+
 - The demo runs on CPU; a GPU is optional
 
-## 📞 Support and Collaboration
+## 📞 Support
 
-### Research Collaboration
-- **Academic Partnerships**: Contact research@llm-optimization.org
-- **Industry Collaboration**: partnerships@llm-optimization.org
-- **Open Source Contributions**: See [CONTRIBUTING.md](../CONTRIBUTING.md)
-
-### Community
-- **Discord**: Join our 2024 Research Channel
-- **GitHub Discussions**: Share your experiments
-- **Monthly Seminars**: Present your findings
+Use [GitHub issues](https://github.com/Jayanth-reflex/llm-abliteration-quantization/issues), and see [CONTRIBUTING.md](../CONTRIBUTING.md).
 
 ---
 

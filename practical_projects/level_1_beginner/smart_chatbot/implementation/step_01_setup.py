@@ -350,7 +350,7 @@ class EnvironmentSetup:
         report.append("## Next Steps")
         report.append("1. Run: python implementation/step_02_model_loading.py")
         report.append("2. Follow the step-by-step tutorial")
-        report.append("3. Join our Discord for support: https://discord.gg/llm-optimization")
+        report.append("3. Get help: https://github.com/Jayanth-reflex/llm-abliteration-quantization/issues")
         
         return "\n".join(report)
     

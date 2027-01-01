@@ -8,17 +8,19 @@
 
 ---
 
+> **Status:** only `quick_start.py` and `implementation/step_01_setup.py` exist. The other files named on this page are planned. The demo from `quick_start.py` shows the interface only: it answers with fixed replies to keywords and does not load a model yet.
+
 ## 🌟 **What You'll Build**
 
 A complete customer service chatbot system that includes:
 
 - 💬 **Intelligent Conversation Engine** - Natural dialogue with customers
 - 🧠 **Business Knowledge Base** - Company-specific information integration
-- ⚡ **Optimized Performance** - 4x faster responses with 75% less memory
+- ⚡ **Optimized Performance** - Less memory through 4-bit quantization
 - 📊 **Analytics Dashboard** - Track customer interactions and satisfaction
 - 🚀 **Easy Deployment** - One-click deployment to any server
 
-### **Real-World Impact**
+### **Goals (not measured)**
 - **80% reduction** in server costs compared to unoptimized models
 - **3x faster** response times for better customer experience
 - **Deployable on $200 hardware** instead of expensive enterprise servers
@@ -114,33 +116,25 @@ smart_chatbot/
 ### **Option 1: Automated Setup**
 ```bash
 # Clone the repository
-git clone https://github.com/your-repo/llm-optimization
-cd llm-optimization/practical_projects/level_1_beginner/smart_chatbot
+git clone https://github.com/Jayanth-reflex/llm-abliteration-quantization
+cd llm-abliteration-quantization/practical_projects/level_1_beginner/smart_chatbot
 
-# Run automated setup
+# Create demo_app.py and launch it
 python quick_start.py --business-type "coffee_shop" --setup-time 5min
 
-# Test your chatbot
-python demo/cli_demo.py
+# Start the demo again later
+streamlit run demo_app.py
 ```
 
-### **Option 2: Interactive Tutorial**
-```bash
-# Launch Jupyter notebook tutorial
-jupyter notebook project_tutorial.ipynb
-
-# Follow the step-by-step guide with explanations
-```
+### **Option 2: Interactive Tutorial** (planned)
 
 ### **Option 3: Manual Step-by-Step**
 ```bash
 # Install dependencies
-pip install -r requirements.txt
+pip install -r ../../../requirements.txt
 
-# Run each step manually
+# Check your environment (steps 2 to 6 are planned)
 python implementation/step_01_setup.py
-python implementation/step_02_model_loading.py
-# ... continue with each step
 ```
 
 ---
@@ -575,6 +569,8 @@ Next: Run step_04_conversation.py
 
 ## 📊 **Performance Benchmarks**
 
+These are example figures, not measurements from this repository.
+
 ### **Memory Usage Comparison**
 ```
 Original Model (FP16):     7.2 GB
@@ -593,7 +589,6 @@ Speed Improvement: 2.9x faster ✅
 ```
 Response Relevance:  94% (vs 96% original)
 Business Accuracy:   98% (with knowledge base)
-Customer Satisfaction: 4.7/5.0 stars
 ```
 
 ---
@@ -675,11 +670,8 @@ Once you've completed this project, you're ready for:
 
 </details>
 
-### **Community Support**
-- **Discord:** Join our #beginner-projects channel
-- **GitHub Issues:** Report bugs and get help
-- **Office Hours:** Weekly community calls on Fridays
-- **Study Groups:** Find local learning partners
+### **Support**
+Open a [GitHub issue](https://github.com/Jayanth-reflex/llm-abliteration-quantization/issues).
 
 ---
 

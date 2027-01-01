@@ -22,7 +22,7 @@ This report covers the audit of the repository against research and tooling avai
 
 ## 2. Scope
 
-- Abliteration is fixed at the level of the published method (Arditi et al. 2024) and stays limited to the last layer, as it was. Newer and stronger variants are cited but not implemented, because the brief was to add no new capabilities.
+- Abliteration is fixed at the level of the published method (Arditi et al. 2024) and keeps the layer scope it had (see item C). Newer and stronger variants are cited but not implemented, because the brief was to add no new capabilities.
 - The papers below were checked for title, authors and abstract on arXiv. Arditi, AWQ, BitNet b1.58, QuIP# and QLoRA were also checked in the full text for the specific points used here.
 
 ## 3. Sources
@@ -120,17 +120,18 @@ Severity: **critical** means the feature does not run or gives a false result, *
 |---|----------|-------|-----------------|
 | A | High | `distributed` starts one process with `world_size=N`, so it would wait forever for the other ranks when N > 1. Its tensor parallelism is simulated and one 8-bit result is thrown away | Needs a redesign and several GPUs to test. Marked as experimental |
 | B | High | The abliteration code passes raw prompts, without the model's chat template. R1 uses the template and measures at the tokens after the instruction. In our run SmolLM2-135M-Instruct refused none of the 3 test prompts even before the change, so there was no refusal to remove or measure | This would make the tool more effective rather than repair it. Owner's decision |
-| C | Medium | Only the last layer is changed, with 5 to 6 prompt pairs and no validation. R1 uses 128 + 32 prompts per class and all layers | Same as B. Documented in `abliteration/README.md` |
+| C | Medium | The CLI and the `abliteration/` scripts change only the last layer (`combined_optimization.py` uses its `target_layers` setting, which matches every block on OPT models), with 5 to 6 prompt pairs and no validation. R1 uses 128 + 32 prompts per class and all layers | Same as B. Documented in `abliteration/README.md` |
 | D | Medium | `trust_remote_code=True` is set by default in several loaders. It runs code from the model repository | Turning it off could break models that the owner uses |
 | E | Medium | The AWQ demo is not real AWQ: it has no scale search, and weights stay in floating point | Use llm-compressor for real AWQ. Replacing the demo is the owner's decision |
-| F | Medium | Claims about the community in `FAQ.md`, `community/README.md`, `ROADMAP.md` and `docs/learning_outcomes.md`: job placement rates, 500+ contributors, partnerships, Discord, email addresses, savings figures | They cannot be checked from here. Please confirm or remove them |
+| F | Medium | Claims about the community in `FAQ.md`, `community/README.md`, `ROADMAP.md` and `docs/learning_outcomes.md`: job placement rates, 500+ contributors, partnerships, Discord, email addresses, savings figures | They could not be checked. Removed after the audit at the owner's request, see `CHANGELOG.md` |
 | G | Low | `preserve_topics`, `batch_sizes`, `sequence_lengths` and several `BitNetConfig` fields are accepted but never used | Unrelated dead code, listed only |
 | H | Low | Perplexity is averaged over short, truncated paragraphs, and LAMBADA counts a word as correct only if it is one token. The numbers are not comparable with published ones | Documented here |
-| I | Low | `.DS_Store` is tracked, the chatbot's `project_tutorial.ipynb` is empty, some `your-repo` URLs remain | Left untouched |
+| I | Low | The chatbot's `project_tutorial.ipynb` is empty. (`.DS_Store` and the `your-repo` URLs were fixed after the audit) | Left untouched |
 | J | Low | `docs/visual_learning_map.html` lists many files that do not exist | Only the E8P entry was changed |
 | K | Low | GPT-2's output biases are not orthogonalized, although R1 includes them | Documented here |
 | L | Low | `compression_ratio` and `memory_reduction` printed by `quantize` are computed from the bit width against FP32, not measured. Use the model size instead | Documented here |
-| M | Low | The link to `github.com/mlabonne/abliteration` could not be confirmed from this environment | Left in place |
+| M | Medium | The chatbot demo from `quick_start.py` never loads a model. It writes a config for DialoGPT-small but answers with fixed replies to keywords | Found after the audit. The docs now say so |
+| N | Low | The link to `github.com/mlabonne/abliteration` could not be confirmed from this environment | Left in place |
 
 ## 5. Behavior changes to review
 
@@ -165,7 +166,7 @@ Everything removed is still in the git history.
 | Examples for `DynamicQuantizer`, `GradientFreeQuantizer`, `QuIPSharpQuantizer`, `MoEQuantizer` and related CLI flags | Removed, the code does not exist |
 | Docker, batch, `info`, `compare` and `benchmark` commands in `docs/quickstart.md` | Removed or replaced by `tools/model_analyzer.py` |
 | `quantize_model()`, `abliterate_model()`, custom exceptions and JSON config files in `docs/api/index.md` | Replaced by the classes that exist |
-| Contact addresses and community section in `research_2024/README.md` | Kept unchanged, see item F |
+| Contact addresses and community section in `research_2024/README.md` | Removed later, see item F |
 
 The 2.0.0 entry in `CHANGELOG.md` is kept as written, with a note about its errors.
 

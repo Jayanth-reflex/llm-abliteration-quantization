@@ -250,17 +250,17 @@ Speed and quality depend on the model, method and hardware. Quantized models can
 ### For Beginners
 1. Complete the [Beginner Tutorial Series](../tutorials/beginner/)
 2. Try the [Interactive Examples](../examples/interactive/)
-3. Join our [Community Discord](https://discord.gg/llm-optimization)
+3. Ask questions in [GitHub issues](https://github.com/Jayanth-reflex/llm-abliteration-quantization/issues)
 
 ### For Developers
 1. Explore [Advanced Techniques](../advanced_quantization/)
 2. Read [Paper Implementations](../educational_content/paper_implementations/)
-3. Contribute to [Open Issues](https://github.com/your-repo/issues)
+3. Contribute to [Open Issues](https://github.com/Jayanth-reflex/llm-abliteration-quantization/issues)
 
 ### For Researchers
 1. Review [Research Extensions](../research_extensions/)
 2. Implement Novel Techniques (planned)
-3. Submit [Research Contributions](../CONTRIBUTING.md#research-contributions)
+3. Submit [Research Contributions](../CONTRIBUTING.md#research-claims)
 
 ## 📚 Additional Resources
 
@@ -268,7 +268,7 @@ Speed and quality depend on the model, method and hardware. Quantized models can
 - **API Reference**: [API Docs](./api/)
 - **Examples**: [Code Examples](../examples/)
 - **Tutorials**: [Tutorial Index](../tutorials/)
-- **Community**: [Discussions](https://github.com/your-repo/discussions)
+- **Community**: [Issues](https://github.com/Jayanth-reflex/llm-abliteration-quantization/issues)
 
 ---
 

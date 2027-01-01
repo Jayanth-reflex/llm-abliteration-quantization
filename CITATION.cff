@@ -1,0 +1,22 @@
+cff-version: 1.2.0
+message: "If you use this repository, please cite it, and cite the original papers for the methods you use."
+title: "LLM Abliteration and Quantization"
+type: software
+authors:
+  - name: "Jayanth"
+license: MIT
+repository-code: "https://github.com/Jayanth-reflex/llm-abliteration-quantization"
+url: "https://github.com/Jayanth-reflex/llm-abliteration-quantization"
+keywords:
+  - large language models
+  - abliteration
+  - refusal direction
+  - interpretability
+  - quantization
+preferred-citation:
+  type: software
+  title: "LLM Abliteration and Quantization"
+  authors:
+    - name: "Jayanth"
+  year: 2025
+  url: "https://github.com/Jayanth-reflex/llm-abliteration-quantization"

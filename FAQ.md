@@ -5,9 +5,9 @@ Get instant answers to the most common questions about LLM optimization, our too
 ## 🚀 **Getting Started**
 
 ### **Q: I'm completely new to AI/ML. Can I still use this toolkit?**
-**A:** Absolutely! We designed this specifically for beginners. Start with:
+**A:** Yes. Start with:
 1. [Visual Learning Map](docs/visual_learning_map.html) - Interactive exploration
-2. [5-Minute Quick Start](practical_projects/level_1_beginner/smart_chatbot/quick_start.py) - Working chatbot in minutes
+2. [5-Minute Quick Start](practical_projects/level_1_beginner/smart_chatbot/quick_start.py) - Chatbot interface demo (fixed replies, no model yet)
 3. [Beginner Tutorial](tutorials/beginner/01_quantization_basics.ipynb) - Step-by-step learning
 
 ### **Q: What hardware do I need?**
@@ -58,50 +58,14 @@ Get instant answers to the most common questions about LLM optimization, our too
 
 ---
 
-## 💼 **Career & Learning**
-
-### **Q: Will this help me get a job in AI?**
-**A:** Yes! Our community has a 95% job placement rate:
-- **Portfolio Projects**: Real applications to showcase
-- **Industry Skills**: Production deployment experience
-- **Network**: Connections to hiring companies
-- **Mentorship**: Career guidance from experts
-- **Certifications**: Industry-recognized credentials
-
-### **Q: What jobs can I get with these skills?**
-**A:** Many high-paying roles:
-- **AI Engineer**: $80k-180k (depending on level)
-- **ML Operations Engineer**: $90k-200k
-- **Research Engineer**: $130k-300k
-- **AI Architect**: $140k-250k
-- **Startup Roles**: $120k-200k + equity
-
-### **Q: How is this different from other AI courses?**
-**A:** We focus on practical, real-world applications:
-- **Build Real Apps**: Not just tutorials, actual deployable systems
-- **Latest Research**: 2024-2025 research techniques
-- **Production Ready**: Learn deployment, scaling, monitoring
-- **Community Support**: Mentorship and peer learning
-- **Career Focus**: Direct path to high-paying jobs
-
-### **Q: Do I need a computer science degree?**
-**A:** No! Many successful members come from diverse backgrounds:
-- **Self-taught developers**: 35% of our community
-- **Career changers**: 25% from other fields
-- **Bootcamp graduates**: 20% from coding bootcamps
-- **CS graduates**: 20% with formal education
-- **Success factor**: Dedication and practice, not credentials
-
----
-
 ## 🛠️ **Using the Toolkit**
 
 ### **Q: How do I install everything?**
 **A:** We provide automated setup:
 ```bash
 # One-command setup
-git clone https://github.com/your-repo/llm-optimization
-cd llm-optimization
+git clone https://github.com/Jayanth-reflex/llm-abliteration-quantization
+cd llm-abliteration-quantization
 python scripts/setup_environment.py --mode auto
 
 # Or use our quick start
@@ -131,63 +95,27 @@ python quick_start.py
 - **Model Licenses**: Check individual model licenses
 - **Ethical Use**: Follow responsible AI practices
 - **Attribution**: Give credit where due
-- **Support**: Consider enterprise support for production
 
 ---
 
 ## 🌍 **Community & Support**
 
 ### **Q: How do I get help when stuck?**
-**A:** Multiple support channels:
-1. **Discord**: Real-time help from community (#beginners channel)
-2. **GitHub Issues**: Technical problems and bug reports
-3. **Office Hours**: Weekly live Q&A sessions
-4. **Mentorship**: Get paired with experienced practitioner
-5. **Study Groups**: Learn with peers at your level
+**A:** Open a [GitHub issue](https://github.com/Jayanth-reflex/llm-abliteration-quantization/issues).
 
 ### **Q: Can I contribute to the project?**
 **A:** We welcome all contributions:
 - **Code**: Bug fixes, new features, optimizations
 - **Documentation**: Tutorials, guides, translations
 - **Research**: Paper implementations, novel techniques
-- **Community**: Mentoring, organizing events
 - **Testing**: Try new features, report issues
 
 ### **Q: Is there a cost to use this?**
-**A:** The core toolkit is completely free:
-- ✅ **Open Source**: All code freely available
-- ✅ **Community**: Discord, forums, basic support
-- ✅ **Learning Materials**: Tutorials, documentation
-- 💰 **Optional Paid**: Enterprise support, private mentoring
-- 💰 **Hardware Costs**: GPU cloud usage (if needed)
-
-### **Q: How do I stay updated with new research?**
-**A:** We keep you current:
-- **Monthly Updates**: New research implementations
-- **Newsletter**: Weekly digest of important developments
-- **Discord Announcements**: Real-time updates
-- **Research Cohorts**: Implement papers as they're published
-- **Conference Coverage**: Reports from major AI conferences
+**A:** No. The code is free under the MIT license. You only pay for your own hardware or cloud GPUs.
 
 ---
 
 ## 🔬 **Advanced Topics**
-
-### **Q: How do you implement the latest 2024 research so quickly?**
-**A:** Our research pipeline:
-1. **Paper Monitoring**: Track top venues (NeurIPS, ICML, etc.)
-2. **Expert Network**: Researchers share pre-prints
-3. **Rapid Implementation**: Dedicated team for quick turnaround
-4. **Community Validation**: Peer review and testing
-5. **Production Integration**: Add to main toolkit
-
-### **Q: Can I implement my own research ideas?**
-**A:** Absolutely! We provide:
-- **Research Framework**: Templates and best practices
-- **Collaboration Tools**: Connect with other researchers
-- **Validation Support**: Community testing and feedback
-- **Publication Path**: Co-authorship opportunities
-- **Funding Connections**: Links to research grants
 
 ### **Q: What's coming next in LLM optimization?**
 **A:** Exciting developments ahead:
@@ -198,48 +126,20 @@ python quick_start.py
 - **Automated Optimization**: AI-designed quantization
 
 ### **Q: How do you ensure research quality?**
-**A:** Rigorous validation process:
-- **Paper Verification**: Reproduce original results
-- **Peer Review**: Community expert validation
-- **Benchmarking**: Compare against established baselines
-- **Real-world Testing**: Deploy in actual applications
-- **Academic Collaboration**: Partner with universities
+**A:** Every method links to its paper, and the tests in `tests/` check the code on small models. Results have not been peer reviewed. See the [research audit](docs/research_audit_2027-01.md) for known issues.
 
 ---
 
 ## 🎯 **Specific Use Cases**
 
-### **Q: I want to deploy on mobile devices. Is this possible?**
-**A:** Yes! We have specific mobile optimization:
-- **Extreme Quantization**: 1.58-bit BitNet for mobile
-- **Mobile Projects**: Level 2 includes mobile deployment
-- **Battery Optimization**: Techniques for longer battery life
-- **Cross-platform**: iOS, Android, embedded systems
-- **Real Examples**: Working mobile AI assistants
+### **Q: Can I deploy on mobile devices?**
+**A:** There is no mobile code in this repository yet.
 
-### **Q: Can this help with my startup's AI costs?**
-**A:** Definitely! Common savings:
-- **Infrastructure**: 60-90% reduction in GPU costs
-- **Scaling**: Handle 10x more users with same hardware
-- **Development**: Faster iteration with optimized models
-- **Deployment**: Broader hardware compatibility
-- **Success Stories**: Startups saving $100k+ annually
+### **Q: Can this help with AI costs?**
+**A:** Lower precision can let a model run on a smaller GPU. How much you save depends on the model and hardware, so measure it with `benchmarks/comprehensive_benchmark.py`.
 
 ### **Q: I'm in healthcare/finance. Are there compliance considerations?**
-**A:** We address regulated industries:
-- **Privacy**: Local deployment options (no cloud required)
-- **Compliance**: HIPAA, SOX, GDPR considerations
-- **Audit Trails**: Logging and monitoring capabilities
-- **Security**: Encryption and access controls
-- **Case Studies**: Healthcare and finance implementations
-
-### **Q: What about non-English languages?**
-**A:** Strong multilingual support:
-- **50+ Languages**: Optimization for major world languages
-- **Cultural Adaptation**: Context-aware optimization
-- **Translation Projects**: Level 2 includes translation platform
-- **Global Community**: Members from 75+ countries
-- **Localization**: Documentation in multiple languages
+**A:** Yes, and this repository does not cover them. It is research code without audit logs, access controls or compliance review. Models can run locally, which can help with privacy.
 
 ---
 
@@ -269,48 +169,8 @@ python quick_start.py
 - **Version Differences**: Library versions may affect results
 - **Hyperparameters**: Double-check all settings match
 
-### **Q: Community Discord link doesn't work?**
-**A:** Try these alternatives:
-- **GitHub Discussions**: Always available backup
-- **Email Support**: community@llm-optimization.org
-- **Twitter**: @LLMOptimization for updates
-- **Website**: Check main site for current links
-
----
-
-## 📈 **Success Metrics**
-
-### **Q: How do I know if I'm making progress?**
-**A:** Multiple progress indicators:
-- **Project Completion**: Finish Level 1, 2, 3 projects
-- **Performance Metrics**: Achieve target speedups/compression
-- **Community Recognition**: Badges and certifications
-- **Career Advancement**: Job opportunities and salary increases
-- **Skill Assessment**: Regular evaluations and feedback
-
-### **Q: What's considered 'good' performance for quantization?**
-**A:** Benchmark targets:
-- **Memory Reduction**: 4x+ compression
-- **Speed Improvement**: 2x+ faster inference
-- **Quality Retention**: >95% of original performance
-- **Deployment Success**: Runs on target hardware
-- **User Satisfaction**: Positive feedback from end users
-
 ---
 
 ## 🎉 **Still Have Questions?**
 
-### **Quick Help:**
-- **Discord**: Join #beginners for instant community help
-- **GitHub**: Open an issue for technical problems
-- **Email**: hello@llm-optimization.org for general questions
-
-### **Comprehensive Support:**
-- **Office Hours**: Weekly live Q&A (Fridays 3-4 PM PST)
-- **Mentorship**: Get paired with an expert guide
-- **Study Groups**: Learn with peers at your level
-- **Documentation**: Extensive guides and tutorials
-
----
-
-**💡 Don't see your question? Ask in our [Discord community](https://discord.gg/llm-optimization) - we're always happy to help!**
+Open a [GitHub issue](https://github.com/Jayanth-reflex/llm-abliteration-quantization/issues).
