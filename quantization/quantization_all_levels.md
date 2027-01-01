@@ -15,9 +15,10 @@ This guide provides a complete, beginner-to-advanced resource on quantization fo
 5. [Advanced Quantization: QLoRA and Modern Methods](#advanced-quantization-qlora-and-modern-methods)
 6. [Practical Usage & Benchmarks](#practical-usage--benchmarks)
 7. [Best Practices, Benefits, and Challenges](#best-practices-benefits-and-challenges)
-8. [Research Directions & Open Questions](#research-directions--open-questions)
-9. [Glossary](#glossary)
-10. [References & Acknowledgements](#references--acknowledgements)
+8. [Recent Research (2024-2026)](#recent-research-2024-2026)
+9. [Research Directions & Open Questions](#research-directions--open-questions)
+10. [Glossary](#glossary)
+11. [References & Acknowledgements](#references--acknowledgements)
 
 ---
 
@@ -73,7 +74,7 @@ model = AutoModelForCausalLM.from_pretrained(
 ## Types of Quantization
 > **Beginner’s Quickstart:** There are several ways to quantize a model: before or after training, with or without retraining, and with different numbers of bits. Each method has trade-offs in speed, memory, and accuracy.
 
-- **Static Quantization:** Applied during training; weights and activations are quantized and fixed for all layers.
+- **Static Quantization:** Weights and activation ranges are fixed before inference, using a calibration dataset. This is done after training.
 - **Dynamic Quantization:** Weights are quantized ahead of time; activations are quantized dynamically during inference.
 - **Post-Training Quantization (PTQ):** Quantization is applied after training, often without retraining.
 - **Quantization-Aware Training (QAT):** Model is trained with quantization in mind, learning to handle quantization errors.
@@ -202,7 +203,27 @@ def generate(prompt: Prompt):
 - Quantization saves memory and enables LLMs on edge devices.
 - Choose the right quantization method for your use case.
 - Test accuracy and performance before deploying.
-- Be aware of hardware requirements (e.g., CUDA-enabled GPU for 4-bit quantization).
+- Be aware of hardware requirements (4-bit and 8-bit bitsandbytes models are fastest on a CUDA GPU; recent versions also run on CPU).
+
+---
+
+## Recent Research (2024-2026)
+None of these methods are implemented in this repository. They are listed so that readers know where the field has moved.
+
+- **Rotation methods** remove outliers before quantizing: [QuaRot](https://arxiv.org/abs/2404.00456), [SpinQuant](https://arxiv.org/abs/2405.16406).
+- **Learned rounding:** [SignRound / AutoRound](https://arxiv.org/abs/2309.05516).
+- **2-bit PTQ with lattice codebooks:** [QuIP#](https://arxiv.org/abs/2402.04396).
+- **Ternary models trained from scratch:** [BitNet b1.58](https://arxiv.org/abs/2402.17764), [BitNet b1.58 2B4T](https://arxiv.org/abs/2504.12285).
+- **QAT checkpoints from model vendors:** Google reports that QAT cut the perplexity loss of its Q4_0 Gemma 3 models by 54% ([blog post](https://developers.googleblog.com/en/gemma-3-quantized-aware-trained-state-of-the-art-ai-to-consumer-gpus/)).
+- **Layer-aware PTQ:** [SliderQuant](https://arxiv.org/abs/2603.25284) (ICLR 2026).
+
+### Quantization and safety behavior
+Quantization can change how often a model refuses, and the evidence is mixed:
+- [Kharinaev et al. (2025)](https://arxiv.org/abs/2502.15799) find that both PTQ and QAT can degrade safety alignment.
+- [Kadadekar (2026)](https://arxiv.org/abs/2606.10154) finds that quality metrics do not predict safety: some checkpoints with good quality refuse far less.
+- [Kaya (2026)](https://arxiv.org/abs/2611.22186) compares 4-bit models with random perturbations of the same size and finds shifts in both directions.
+
+Measure refusal directly after quantizing. Do not infer it from perplexity or accuracy. The last two are single-author preprints.
 
 ---
 
@@ -224,7 +245,7 @@ def generate(prompt: Prompt):
 - **QLoRA**: An efficient fine-tuning approach that uses 4-bit quantization and LoRA adapters to reduce memory usage while maintaining performance.
 - **GPTQ**: A post-training quantization method that uses layer-wise, asymmetric quantization and inverse-Hessian weighting to minimize error in 4-bit models.
 - **GGUF**: A quantization format that allows block-wise quantization and offloading of model layers to CPU for flexible deployment.
-- **BitNet**: An advanced quantization method using 1-bit or 1.58-bit weights for extreme compression, with efficient matrix multiplication.
+- **BitNet**: A model architecture trained from scratch with 1-bit or 1.58-bit (ternary) weights. It is not a method for compressing an existing model.
 - **Symmetric Quantization**: Maps the range of original values to a symmetric range around zero in the quantized space.
 - **Asymmetric Quantization**: Maps the minimum and maximum of the float range to the min/max of the quantized range, using a zero-point offset.
 - **Calibration**: The process of selecting the optimal range for quantization to minimize error, often using percentiles, MSE, or entropy.

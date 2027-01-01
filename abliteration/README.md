@@ -75,6 +75,12 @@ We provide code samples for each step in this repository, now located in the `ab
 - Piras et al. (2025), [SOM Directions are Better than One: Multi-Directional Refusal Suppression in Language Models](https://arxiv.org/abs/2511.08379)
 - Abu Shairah et al. (2025), [An Embarrassingly Simple Defense Against LLM Abliteration Attacks](https://arxiv.org/abs/2505.19056)
 - Young (2026), [The Selection Rule Can Reverse LLM Abliteration Tool Comparisons](https://arxiv.org/abs/2612.06691). On why keyword-based refusal counts are weak evidence.
+- Zou et al. (2023), [Representation Engineering: A Top-Down Approach to AI Transparency](https://arxiv.org/abs/2310.01405)
+- Li et al. (2023), [Inference-Time Intervention: Eliciting Truthful Answers from a Language Model](https://arxiv.org/abs/2306.03341)
+- Turner et al. (2023), [Steering Language Models With Activation Engineering](https://arxiv.org/abs/2308.10248) (the ActAdd method)
+- Panickssery et al. (2023), [Steering Llama 2 via Contrastive Activation Addition](https://arxiv.org/abs/2312.06681)
+- Wu et al. (2025), [AxBench](https://arxiv.org/abs/2501.17148) (benchmark; simple baselines outperform sparse autoencoders for steering)
+- Chen et al. (2025), [Persona Vectors](https://arxiv.org/abs/2507.21509), with an [Anthropic research post](https://www.anthropic.com/research/persona-vectors)
 - [Abliteration: Uncensoring LLMs by Maxime Labonne (Hugging Face Blog)](https://huggingface.co/blog/mlabonne/abliteration)
 - [Original Abliteration Code (Hugging Face)](https://github.com/mlabonne/abliteration)
 
