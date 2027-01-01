@@ -2,12 +2,14 @@
 
 Welcome to the hands-on learning experience! This section provides **real-world projects** that take you from complete beginner to advanced practitioner through practical, industry-relevant use cases.
 
+> Only Project 1 (the chatbot) has code, and it is not complete. The other projects are planned.
+
 ## 🎯 **Learning Philosophy: Build While You Learn**
 
 Instead of just reading about optimization techniques, you'll build **actual applications** that solve real problems:
 
 - 📱 **Mobile AI Assistant** - Deploy quantized models on smartphones
-- 🏥 **Healthcare Chatbot** - HIPAA-compliant medical AI with selective abliteration
+- 🏥 **Healthcare Chatbot** - Medical AI with selective abliteration
 - 🎮 **Gaming AI** - Real-time NPC dialogue with optimized models
 - 🏢 **Enterprise Search** - Scalable document search with distributed quantization
 - 🔬 **Research Platform** - Academic paper analysis with multi-modal models
@@ -32,7 +34,7 @@ Instead of just reading about optimization techniques, you'll build **actual app
 - Performance optimization
 - Cost-effective AI solutions
 
-**Real-World Impact:**
+**Goals (not measured):**
 - 80% reduction in server costs
 - 3x faster response times
 - Deployable on $200 hardware
@@ -49,7 +51,7 @@ Instead of just reading about optimization techniques, you'll build **actual app
 - Memory optimization
 - User interface design
 
-**Real-World Impact:**
+**Goals (not measured):**
 - 100% data privacy
 - Offline functionality
 - Personalized writing style
@@ -74,7 +76,7 @@ Instead of just reading about optimization techniques, you'll build **actual app
 - Distributed processing
 - Production scaling
 
-**Real-World Impact:**
+**Goals (not measured):**
 - Support 50+ languages
 - Real-time translation
 - Cultural context awareness
@@ -91,7 +93,7 @@ Instead of just reading about optimization techniques, you'll build **actual app
 - Bias detection and mitigation
 - Scalable architecture
 
-**Real-World Impact:**
+**Goals (not measured):**
 - 95% accuracy in harmful content detection
 - Reduced human moderator workload
 - Customizable filtering policies
@@ -116,7 +118,7 @@ Instead of just reading about optimization techniques, you'll build **actual app
 - Knowledge graph construction
 - Research methodology
 
-**Real-World Impact:**
+**Goals (not measured):**
 - Process 1000+ papers per hour
 - Generate research insights
 - Accelerate scientific discovery
@@ -133,7 +135,7 @@ Instead of just reading about optimization techniques, you'll build **actual app
 - Real-time processing
 - Edge computing architecture
 
-**Real-World Impact:**
+**Goals (not measured):**
 - Run on 1GB RAM devices
 - <100ms response time
 - Battery-efficient operation
@@ -412,8 +414,6 @@ After completing Level 1 projects, you will:
 - ✅ **Handle common deployment challenges** like memory constraints and latency
 - ✅ **Build confidence** in LLM optimization techniques
 
-**🏆 Certification:** *Quantization Fundamentals Certificate*
-
 ### 🚀 **Level 2 Outcomes**
 After completing Level 2 projects, you will:
 
@@ -423,8 +423,6 @@ After completing Level 2 projects, you will:
 - ✅ **Apply ethical AI principles** including bias detection and mitigation
 - ✅ **Optimize for specific hardware** and deployment constraints
 
-**🏆 Certification:** *Advanced Optimization Specialist*
-
 ### 🔬 **Level 3 Outcomes**
 After completing Level 3 projects, you will:
 
@@ -433,8 +431,6 @@ After completing Level 3 projects, you will:
 - ✅ **Lead AI optimization projects** in professional settings
 - ✅ **Contribute to open-source research** and academic publications
 - ✅ **Mentor other developers** in optimization techniques
-
-**🏆 Certification:** *LLM Optimization Expert*
 
 ---
 
@@ -466,47 +462,13 @@ After completing Level 3 projects, you will:
 
 ---
 
-## 📈 **Success Metrics & KPIs**
+## 📈 **Targets (not measured)**
 
 ### 🎯 **Technical Metrics**
 - **Memory Reduction:** Target 4x-10x reduction in model size
 - **Speed Improvement:** 2x-8x faster inference times
 - **Quality Retention:** >95% performance on relevant benchmarks
 - **Energy Efficiency:** 50-80% reduction in power consumption
-
-### 💼 **Business Metrics**
-- **Cost Reduction:** 60-90% reduction in infrastructure costs
-- **User Satisfaction:** >90% positive feedback on AI interactions
-- **Deployment Success:** 100% successful deployment rate
-- **Time to Market:** 50% faster development cycles
-
-### 🎓 **Learning Metrics**
-- **Skill Acquisition:** Measurable improvement in optimization techniques
-- **Project Completion:** 100% completion rate for enrolled learners
-- **Knowledge Retention:** >80% retention rate after 6 months
-- **Career Impact:** 70% of learners report career advancement
-
----
-
-## 🤝 **Community & Collaboration**
-
-### 👥 **Project Teams**
-- **Study Groups:** Form teams of 3-5 people for collaborative learning
-- **Mentorship Program:** Experienced practitioners guide newcomers
-- **Code Reviews:** Peer review system for quality assurance
-- **Knowledge Sharing:** Regular presentations and discussions
-
-### 🏆 **Competitions & Challenges**
-- **Monthly Challenges:** Optimization competitions with real datasets
-- **Hackathons:** 48-hour intensive project development
-- **Research Challenges:** Novel technique development competitions
-- **Industry Partnerships:** Real-world problem-solving collaborations
-
-### 📚 **Resource Sharing**
-- **Code Repository:** Shared codebase with best practices
-- **Dataset Collection:** Curated datasets for different use cases
-- **Hardware Access:** Shared GPU resources for experimentation
-- **Expert Network:** Access to industry and academic experts
 
 ---
 

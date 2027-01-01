@@ -26,8 +26,12 @@ See [`docs/research_audit_2027-01.md`](docs/research_audit_2027-01.md) for the f
 - `README.md` is shorter and lists only what exists. Planned topics moved to `ROADMAP.md`. Descriptions of features that are not in the repository were removed: adaptive difficulty, progress analytics, AI recommendations, badges and certifications, industry partnerships, "enterprise-grade" and "production-ready"
 - `CONTRIBUTING.md` describes the real setup and tests. Removed: `requirements-dev.txt`, pre-commit, unit and integration test folders, mentorship, office hours, hackathons, conference, Discord and the research email address, none of which could be confirmed
 
+### Removed
+- Community and business claims that could not be confirmed: member, project and contributor counts, job placement and salary figures, testimonials, partner and hiring company lists, prizes, events, certifications, mentorship, paid support, cost savings, and the Discord, social media and email contacts. Affected: `community/README.md`, `FAQ.md`, `ROADMAP.md`, `docs/`, `practical_projects/` and `research_2024/README.md`
+- Targets for planned projects are kept, and marked as goals that were not measured
+
 ### Known errors in the 2.0.0 entry below
-The 2.0.0 entry is kept as written. QuIP#, E8P and MoE quantization, the Docker image and "25+ papers" are not in the repository, no source was found for an "E8P" paper, and the benchmark table has no source.
+The 2.0.0 entry is kept as written. QuIP#, E8P and MoE quantization, the Docker image and "25+ papers" are not in the repository, no source was found for an "E8P" paper, and the benchmark table has no source. The contributor, member, institution and company numbers, the partnership program and the contact channels could not be confirmed either.
 
 ---
 

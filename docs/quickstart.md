@@ -250,7 +250,7 @@ Speed and quality depend on the model, method and hardware. Quantized models can
 ### For Beginners
 1. Complete the [Beginner Tutorial Series](../tutorials/beginner/)
 2. Try the [Interactive Examples](../examples/interactive/)
-3. Join our [Community Discord](https://discord.gg/llm-optimization)
+3. Ask questions in [GitHub issues](https://github.com/Jayanth-reflex/llm-abliteration-quantization/issues)
 
 ### For Developers
 1. Explore [Advanced Techniques](../advanced_quantization/)

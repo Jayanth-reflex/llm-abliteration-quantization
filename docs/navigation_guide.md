@@ -18,8 +18,6 @@ streamlit run examples/interactive/model_comparison_dashboard.py
 ### 🎓 **I want to learn systematically**
 1. **Start Here:** [Visual Learning Map](visual_learning_map.html)
 2. **Choose Path:** Beginner → Intermediate → Advanced → Research
-3. **Track Progress:** Built-in progress tracking and achievements
-4. **Get Certified:** Complete learning paths for certificates
 
 ### 🔬 **I want latest research**
 - **2024-2025 Breakthroughs:** [Latest Research](../research_2024/)
@@ -250,7 +248,7 @@ jupyter notebook
 1. **Prerequisites:** ML Basics (planned)
 2. **Start:** [Beginner Path](#-beginner-path-2-4-hours)
 3. **Practice:** [Interactive Tutorials](../tutorials/beginner/)
-4. **Community:** [Discord Beginner Channel](https://discord.gg/llm-optimization)
+4. **Questions:** [GitHub issues](https://github.com/Jayanth-reflex/llm-abliteration-quantization/issues)
 
 ### 🚀 **Experienced Developer**
 1. **Quick Start:** [5-Minute Setup](../docs/quickstart.md)
@@ -262,13 +260,10 @@ jupyter notebook
 1. **Latest:** [2024-2025 Research](../research_2024/)
 2. **Implementations:** [Paper Reproductions](../educational_content/paper_implementations/)
 3. **Contribute:** [Research Collaboration](../CONTRIBUTING.md#research-claims)
-4. **Publish:** [Academic Partnerships](mailto:research@llm-optimization.org)
 
 ### 🏢 **Industry Professional**
 1. **Production:** Enterprise Guide (planned)
 2. **Benchmarks:** [Performance Analysis](../benchmarks/)
-3. **Support:** [Professional Services](mailto:enterprise@llm-optimization.org)
-4. **Training:** Corporate Workshops (planned)
 
 ---
 
@@ -300,7 +295,6 @@ llm-optimization/
 - **Visual Map:** [Interactive Learning Map](visual_learning_map.html)
 - **Search:** Use GitHub search with tags
 - **Filter:** By difficulty, topic, year, source
-- **Recommend:** AI-powered suggestions
 
 ---
 
@@ -343,7 +337,7 @@ llm-optimization/
 3. [Novel Research](../research_extensions/) (90 min)
 4. [Contribution Guide](../CONTRIBUTING.md) (15 min)
 
-**Next Steps:** Start [Research Collaboration](mailto:research@llm-optimization.org)
+**Next Steps:** See [CONTRIBUTING.md](../CONTRIBUTING.md)
 
 </details>
 
@@ -356,59 +350,20 @@ llm-optimization/
 3. [Performance Benchmarks](../benchmarks/) (45 min)
 4. Deployment Examples (planned) (60 min)
 
-**Next Steps:** Contact [Enterprise Support](mailto:enterprise@llm-optimization.org)
-
 </details>
-
----
-
-## 🎯 Success Metrics & Progress Tracking
-
-### 📈 **Learning Analytics**
-- **Progress Tracking:** Visual progress bars and completion rates
-- **Time Investment:** Track hours spent on different topics
-- **Skill Assessment:** Regular quizzes and practical challenges
-- **Achievement Badges:** Unlock rewards for milestones
-
-### 🏆 **Certification Paths**
-- **🌱 Quantization Fundamentals Certificate**
-- **🚀 Advanced Optimization Specialist**
-- **🔬 Research Implementation Expert**
-- **🎓 LLM Optimization Master**
-
-### 📊 **Community Leaderboards**
-- **Learning Speed:** Fastest completion times
-- **Contribution Score:** Open source contributions
-- **Research Impact:** Citation and usage metrics
-- **Community Help:** Support provided to others
 
 ---
 
 ## 🆘 Getting Help
 
-### 💬 **Community Support**
-- **Discord:** Real-time chat and collaboration
-- **GitHub Discussions:** Q&A and feature requests
-- **Stack Overflow:** Technical questions with `llm-optimization` tag
-- **Reddit:** r/LLMOptimization community
+### 💬 **Questions and bugs**
+- [GitHub issues](https://github.com/Jayanth-reflex/llm-abliteration-quantization/issues)
 
 ### 📚 **Documentation**
 - **Quick Start:** [Getting Started Guide](../docs/quickstart.md)
 - **API Reference:** [Complete API Docs](api/)
 - **Troubleshooting:** Common Issues (planned)
-- **FAQ:** Frequently Asked Questions (planned)
-
-### 🎓 **Educational Support**
-- **Office Hours:** Weekly community calls
-- **Mentorship:** Pair with experienced contributors
-- **Study Groups:** Join learning cohorts
-- **Workshops:** Live coding sessions
-
-### 🏢 **Professional Support**
-- **Enterprise:** Dedicated support for companies
-- **Consulting:** Custom implementation services
-- **Training:** Corporate workshops and certification
-- **Partnership:** Research and development collaboration
+- **FAQ:** [Frequently Asked Questions](../FAQ.md)
 
 ---
 

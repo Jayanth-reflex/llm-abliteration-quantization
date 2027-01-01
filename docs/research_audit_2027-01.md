@@ -123,7 +123,7 @@ Severity: **critical** means the feature does not run or gives a false result, *
 | C | Medium | Only the last layer is changed, with 5 to 6 prompt pairs and no validation. R1 uses 128 + 32 prompts per class and all layers | Same as B. Documented in `abliteration/README.md` |
 | D | Medium | `trust_remote_code=True` is set by default in several loaders. It runs code from the model repository | Turning it off could break models that the owner uses |
 | E | Medium | The AWQ demo is not real AWQ: it has no scale search, and weights stay in floating point | Use llm-compressor for real AWQ. Replacing the demo is the owner's decision |
-| F | Medium | Claims about the community in `FAQ.md`, `community/README.md`, `ROADMAP.md` and `docs/learning_outcomes.md`: job placement rates, 500+ contributors, partnerships, Discord, email addresses, savings figures | They cannot be checked from here. Please confirm or remove them |
+| F | Medium | Claims about the community in `FAQ.md`, `community/README.md`, `ROADMAP.md` and `docs/learning_outcomes.md`: job placement rates, 500+ contributors, partnerships, Discord, email addresses, savings figures | They could not be checked. Removed after the audit at the owner's request, see `CHANGELOG.md` |
 | G | Low | `preserve_topics`, `batch_sizes`, `sequence_lengths` and several `BitNetConfig` fields are accepted but never used | Unrelated dead code, listed only |
 | H | Low | Perplexity is averaged over short, truncated paragraphs, and LAMBADA counts a word as correct only if it is one token. The numbers are not comparable with published ones | Documented here |
 | I | Low | The chatbot's `project_tutorial.ipynb` is empty. (`.DS_Store` and the `your-repo` URLs were fixed after the audit) | Left untouched |
@@ -165,7 +165,7 @@ Everything removed is still in the git history.
 | Examples for `DynamicQuantizer`, `GradientFreeQuantizer`, `QuIPSharpQuantizer`, `MoEQuantizer` and related CLI flags | Removed, the code does not exist |
 | Docker, batch, `info`, `compare` and `benchmark` commands in `docs/quickstart.md` | Removed or replaced by `tools/model_analyzer.py` |
 | `quantize_model()`, `abliterate_model()`, custom exceptions and JSON config files in `docs/api/index.md` | Replaced by the classes that exist |
-| Contact addresses and community section in `research_2024/README.md` | Kept unchanged, see item F |
+| Contact addresses and community section in `research_2024/README.md` | Removed later, see item F |
 
 The 2.0.0 entry in `CHANGELOG.md` is kept as written, with a note about its errors.
 

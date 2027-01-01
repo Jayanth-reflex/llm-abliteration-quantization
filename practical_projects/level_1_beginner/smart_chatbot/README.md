@@ -18,7 +18,7 @@ A complete customer service chatbot system that includes:
 - 📊 **Analytics Dashboard** - Track customer interactions and satisfaction
 - 🚀 **Easy Deployment** - One-click deployment to any server
 
-### **Real-World Impact**
+### **Goals (not measured)**
 - **80% reduction** in server costs compared to unoptimized models
 - **3x faster** response times for better customer experience
 - **Deployable on $200 hardware** instead of expensive enterprise servers
@@ -575,6 +575,8 @@ Next: Run step_04_conversation.py
 
 ## 📊 **Performance Benchmarks**
 
+These are example figures, not measurements from this repository.
+
 ### **Memory Usage Comparison**
 ```
 Original Model (FP16):     7.2 GB
@@ -593,7 +595,6 @@ Speed Improvement: 2.9x faster ✅
 ```
 Response Relevance:  94% (vs 96% original)
 Business Accuracy:   98% (with knowledge base)
-Customer Satisfaction: 4.7/5.0 stars
 ```
 
 ---
@@ -675,11 +676,8 @@ Once you've completed this project, you're ready for:
 
 </details>
 
-### **Community Support**
-- **Discord:** Join our #beginner-projects channel
-- **GitHub Issues:** Report bugs and get help
-- **Office Hours:** Weekly community calls on Fridays
-- **Study Groups:** Find local learning partners
+### **Support**
+Open a [GitHub issue](https://github.com/Jayanth-reflex/llm-abliteration-quantization/issues).
 
 ---
 
