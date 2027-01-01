@@ -2,8 +2,17 @@
 AWQ: Activation-aware Weight Quantization for LLM Compression and Acceleration
 Based on: Lin et al. (2023) - https://arxiv.org/abs/2306.00978
 
-Implementation of AWQ algorithm that preserves important weights based on activation magnitudes.
+Simplified, AWQ-inspired demo that preserves important weights based on activation magnitudes.
 Key insight: Not all weights are equally important for maintaining model performance.
+
+Differences from the published algorithm:
+- The paper avoids mixed precision by searching for a per-channel scale. This file
+  keeps the top 10% of weights unquantized instead, and does no scale search.
+- Quantization is simulated: weights are rounded but stored in the original dtype,
+  so the saved model is not smaller. `compression_ratio` is the theoretical ratio.
+- `q_group_size`, `zero_point` and `version` are accepted but not used.
+For a real AWQ checkpoint use a maintained tool such as llm-compressor
+(https://github.com/vllm-project/llm-compressor). AutoAWQ was archived in May 2025.
 """
 
 import torch
@@ -60,7 +69,7 @@ class AWQQuantizer:
         logger.info(f"Loading model: {self.model_name}")
         self.model = AutoModelForCausalLM.from_pretrained(
             self.model_name,
-            torch_dtype=torch.float16,
+            dtype=torch.float16,
             device_map="auto"
         )
         self.tokenizer = AutoTokenizer.from_pretrained(self.model_name)
@@ -80,15 +89,10 @@ class AWQQuantizer:
         
         def get_activation_hook(name):
             def hook(module, input, output):
-                # Compute per-channel activation magnitudes
-                if isinstance(output, tuple):
-                    output = output[0]
-                
-                # Calculate channel-wise activation scales
-                if len(output.shape) == 3:  # (batch, seq, hidden)
-                    scales = output.abs().mean(dim=(0, 1))  # Average over batch and sequence
-                else:
-                    scales = output.abs().mean(dim=0)  # Average over batch
+                # AWQ ranks weight channels by the magnitude of the layer INPUT
+                # (Lin et al. 2023, Sec. 3.1), so read the input, not the output.
+                x = input[0].float()
+                scales = x.abs().mean(dim=tuple(range(x.dim() - 1)))  # one value per input feature
                 
                 if name not in activation_scales:
                     activation_scales[name] = scales.cpu()
@@ -136,10 +140,7 @@ class AWQQuantizer:
         """
         # Ensure scale matches weight dimensions
         if len(weight.shape) == 2:  # Linear layer weight
-            if scale.shape[0] == weight.shape[1]:  # Input features
-                importance = weight.abs() * scale.unsqueeze(0)
-            else:  # Output features
-                importance = weight.abs() * scale.unsqueeze(1)
+            importance = weight.abs() * scale.to(weight.device).unsqueeze(0)
         else:
             importance = weight.abs()
         
@@ -162,8 +163,9 @@ class AWQQuantizer:
         importance = self.compute_weight_importance(weight, scale)
         
         # Determine preservation threshold
-        flat_importance = importance.flatten()
-        threshold = torch.quantile(flat_importance, 1 - preserve_ratio)
+        flat_importance = importance.float().flatten()
+        k = max(1, int((1 - preserve_ratio) * flat_importance.numel()))
+        threshold = flat_importance.kthvalue(k).values
         preserve_mask = importance >= threshold
         
         # Initialize quantized weights
