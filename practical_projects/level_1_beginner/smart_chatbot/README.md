@@ -8,13 +8,15 @@
 
 ---
 
+> **Status:** only `quick_start.py` and `implementation/step_01_setup.py` exist. The other files named on this page are planned.
+
 ## 🌟 **What You'll Build**
 
 A complete customer service chatbot system that includes:
 
 - 💬 **Intelligent Conversation Engine** - Natural dialogue with customers
 - 🧠 **Business Knowledge Base** - Company-specific information integration
-- ⚡ **Optimized Performance** - 4x faster responses with 75% less memory
+- ⚡ **Optimized Performance** - Less memory through 4-bit quantization
 - 📊 **Analytics Dashboard** - Track customer interactions and satisfaction
 - 🚀 **Easy Deployment** - One-click deployment to any server
 
@@ -117,30 +119,22 @@ smart_chatbot/
 git clone https://github.com/Jayanth-reflex/llm-abliteration-quantization
 cd llm-abliteration-quantization/practical_projects/level_1_beginner/smart_chatbot
 
-# Run automated setup
+# Create demo_app.py and launch it
 python quick_start.py --business-type "coffee_shop" --setup-time 5min
 
-# Test your chatbot
-python demo/cli_demo.py
+# Start the demo again later
+streamlit run demo_app.py
 ```
 
-### **Option 2: Interactive Tutorial**
-```bash
-# Launch Jupyter notebook tutorial
-jupyter notebook project_tutorial.ipynb
-
-# Follow the step-by-step guide with explanations
-```
+### **Option 2: Interactive Tutorial** (planned)
 
 ### **Option 3: Manual Step-by-Step**
 ```bash
 # Install dependencies
-pip install -r requirements.txt
+pip install -r ../../../requirements.txt
 
-# Run each step manually
+# Check your environment (steps 2 to 6 are planned)
 python implementation/step_01_setup.py
-python implementation/step_02_model_loading.py
-# ... continue with each step
 ```
 
 ---

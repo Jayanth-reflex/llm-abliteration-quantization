@@ -137,7 +137,7 @@ This is one run on one small model, with 100 lines of WikiText-2 and 50 LAMBADA 
 
 ## Limitations
 
-- Abliteration changes only the last layer and uses a few prompts. The paper uses all layers and more data, so a null result here is not evidence about a model.
+- The `abliterate` command and the scripts in `abliteration/` change only the last layer. `combined_optimization.py` uses the layers set in `target_layers`. All of them use only a few prompts. The paper uses all layers and more data, so a null result here is not evidence about a model.
 - The test model did not refuse any test prompt, so an effect on refusal has not been shown in this repository yet.
 - The chatbot project, CUDA and multi-GPU code are not covered by the tests.
 - Some loaders set `trust_remote_code=True`, which runs code from the model repository. Only load models that you trust.

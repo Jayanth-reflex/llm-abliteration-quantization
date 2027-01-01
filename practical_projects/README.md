@@ -497,11 +497,8 @@ cd llm-abliteration-quantization/practical_projects
 # Choose your project
 cd level_1_beginner/smart_chatbot
 
-# Follow the guided tutorial
-jupyter notebook project_tutorial.ipynb
-
-# Or use the CLI
-python project_manager.py --start --project smart_chatbot --level beginner
+# Create and launch the demo (the guided notebook is planned)
+python quick_start.py --business-type coffee_shop
 ```
 
 ---

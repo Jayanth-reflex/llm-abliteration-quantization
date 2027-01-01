@@ -13,3 +13,10 @@ keywords:
   - refusal direction
   - interpretability
   - quantization
+preferred-citation:
+  type: software
+  title: "LLM Abliteration and Quantization"
+  authors:
+    - name: "Jayanth"
+  year: 2025
+  url: "https://github.com/Jayanth-reflex/llm-abliteration-quantization"
