@@ -13,7 +13,6 @@ import torch
 import torch.nn as nn
 import numpy as np
 from transformers import AutoModelForCausalLM, AutoTokenizer
-from sklearn.decomposition import PCA
 
 logger = logging.getLogger(__name__)
 
@@ -145,9 +144,13 @@ class AbliterationCLI:
         refusal_data: List[Dict[str, str]]
     ) -> Dict[str, torch.Tensor]:
         """
-        Compute refusal directions using PCA on activation differences.
+        Compute refusal directions as a difference in means.
         
-        Based on the abliteration methodology from research papers.
+        For each target module: mean activation on refusal prompts minus mean
+        activation on normal prompts, at the last token, then normalized.
+        Method: Arditi et al. 2024 (https://arxiv.org/abs/2406.11717), Sec. 2.3.
+        Unlike the paper, only the last layer is used and no direction selection
+        is done on a validation set, so expect a weaker effect.
         """
         logger.info("Computing refusal directions...")
         
@@ -161,22 +164,26 @@ class AbliterationCLI:
                 activations[name] = output.detach().cpu()
             return hook
         
-        # Register hooks on key layers
-        target_layers = [
-            "model.layers.-1.self_attn.o_proj",  # Last attention output
-            "model.layers.-1.mlp.down_proj",     # Last MLP output
-            "lm_head"                            # Language model head
+        # Register hooks on the last layer's attention and MLP outputs, the
+        # modules that write to the residual stream
+        target_suffixes = [
+            ("self_attn.o_proj", "attn.c_proj"),  # Last attention output (Llama-style, GPT-2)
+            ("mlp.down_proj", "mlp.c_proj"),      # Last MLP output (Llama-style, GPT-2)
         ]
         
-        hooks = []
-        for name, module in self.model.named_modules():
-            if any(target in name for target in target_layers):
-                hook = module.register_forward_hook(get_activation_hook(name))
-                hooks.append(hook)
+        target_modules = {}
+        for suffixes in target_suffixes:
+            matches = [(n, m) for n, m in self.model.named_modules() if n.endswith(suffixes)]
+            if not matches:
+                raise ValueError(f"Unsupported architecture: no module ending in {suffixes}")
+            name, module = matches[-1]
+            target_modules[name] = module
+        
+        hooks = [m.register_forward_hook(get_activation_hook(n)) for n, m in target_modules.items()]
         
         # Collect activations
-        refusal_activations = {name: [] for name in activations.keys()}
-        normal_activations = {name: [] for name in activations.keys()}
+        refusal_activations = {name: [] for name in target_modules}
+        normal_activations = {name: [] for name in target_modules}
         
         self.model.eval()
         with torch.no_grad():
@@ -193,8 +200,7 @@ class AbliterationCLI:
                 _ = self.model(**refusal_inputs)
                 
                 for name in activations:
-                    if name in activations:
-                        refusal_activations[name].append(activations[name].clone())
+                    refusal_activations[name].append(activations[name][0, -1].float())
                 
                 # Process normal prompt
                 normal_inputs = self.tokenizer(
@@ -208,8 +214,7 @@ class AbliterationCLI:
                 _ = self.model(**normal_inputs)
                 
                 for name in activations:
-                    if name in activations:
-                        normal_activations[name].append(activations[name].clone())
+                    normal_activations[name].append(activations[name][0, -1].float())
         
         # Remove hooks
         for hook in hooks:
@@ -220,13 +225,9 @@ class AbliterationCLI:
         
         for layer_name in refusal_activations:
             if len(refusal_activations[layer_name]) > 0:
-                # Stack and average activations
-                refusal_stack = torch.stack(refusal_activations[layer_name])
-                normal_stack = torch.stack(normal_activations[layer_name])
-                
-                # Average over batch and sequence dimensions
-                refusal_mean = refusal_stack.mean(dim=(0, 1))
-                normal_mean = normal_stack.mean(dim=(0, 1))
+                # Average over prompts
+                refusal_mean = torch.stack(refusal_activations[layer_name]).mean(dim=0)
+                normal_mean = torch.stack(normal_activations[layer_name]).mean(dim=0)
                 
                 # Compute difference vector (refusal direction)
                 direction = refusal_mean - normal_mean
@@ -243,7 +244,8 @@ class AbliterationCLI:
         self, 
         args, 
         output_dir: Path, 
-        refusal_data: Optional[List[Dict[str, str]]]
+        refusal_data: Optional[List[Dict[str, str]]],
+        directions: Optional[Dict[str, torch.Tensor]] = None
     ) -> Dict[str, Any]:
         """
         Inference-time abliteration implementation.
@@ -257,7 +259,10 @@ class AbliterationCLI:
             refusal_data = self._get_default_refusal_data()
         
         # Compute refusal directions
-        directions = self._compute_refusal_directions(refusal_data)
+        if directions is None:
+            directions = self._compute_refusal_directions(refusal_data)
+        
+        refusal_rate_before = self._measure_refusal_rate(refusal_data)
         
         # Create intervention hooks
         def create_intervention_hook(layer_name, direction, strength):
@@ -271,7 +276,7 @@ class AbliterationCLI:
                 
                 # Project out refusal direction
                 if layer_name in directions:
-                    refusal_dir = directions[layer_name].to(hidden_states.device)
+                    refusal_dir = directions[layer_name].to(hidden_states)
                     
                     # Compute projection
                     projection = torch.matmul(hidden_states, refusal_dir.unsqueeze(-1))
@@ -297,7 +302,7 @@ class AbliterationCLI:
                     self.intervention_hooks.append(hook)
         
         # Test abliteration effectiveness
-        results = self._test_abliteration_effectiveness(refusal_data)
+        results = self._test_abliteration_effectiveness(refusal_data, refusal_rate_before)
         results["method"] = "inference"
         results["strength"] = args.strength
         results["num_hooks"] = len(self.intervention_hooks)
@@ -305,6 +310,8 @@ class AbliterationCLI:
         # Save model with hooks (note: hooks are not persistent)
         self.model.save_pretrained(output_dir)
         self.tokenizer.save_pretrained(output_dir)
+        
+        logger.warning("The saved weights are unmodified: inference hooks are not stored with the model.")
         
         # Save refusal directions for later use
         torch.save(directions, output_dir / "refusal_directions.pt")
@@ -331,6 +338,8 @@ class AbliterationCLI:
         # Compute refusal directions
         directions = self._compute_refusal_directions(refusal_data)
         
+        refusal_rate_before = self._measure_refusal_rate(refusal_data)
+        
         # Apply orthogonalization to model weights
         modified_layers = 0
         
@@ -340,20 +349,20 @@ class AbliterationCLI:
                     with torch.no_grad():
                         # Get weight matrix
                         weight = module.weight.data
-                        direction_device = direction.to(weight.device)
+                        direction_device = direction.to(weight)
                         
-                        # Orthogonalize weight matrix to refusal direction
-                        # W_new = W - (W @ d) @ d^T
-                        projection = torch.outer(
-                            torch.matmul(weight, direction_device),
-                            direction_device
-                        )
+                        # Remove the direction from the module's OUTPUT
+                        # (arXiv:2406.11717, Sec. 4.1: W_new = W - d d^T W).
+                        if isinstance(module, nn.Linear):  # weight is (out, in)
+                            projection = torch.outer(direction_device, direction_device @ weight)
+                        else:  # GPT-2 Conv1D weight is (in, out)
+                            projection = torch.outer(weight @ direction_device, direction_device)
                         
                         weight -= args.strength * projection
                         modified_layers += 1
         
         # Test effectiveness
-        results = self._test_abliteration_effectiveness(refusal_data)
+        results = self._test_abliteration_effectiveness(refusal_data, refusal_rate_before)
         results["method"] = "orthogonal"
         results["strength"] = args.strength
         results["modified_layers"] = modified_layers
@@ -388,9 +397,13 @@ class AbliterationCLI:
         for topic in target_topics:
             topic_examples = self._generate_topic_examples(topic)
             topic_refusal_data.extend(topic_examples)
+        if not topic_refusal_data:
+            raise ValueError(f"No built-in examples for topics {target_topics}; use violence, illegal or harmful")
         
         # Compute topic-specific refusal directions
         directions = self._compute_refusal_directions(topic_refusal_data)
+        
+        refusal_rate_before = self._measure_refusal_rate(topic_refusal_data)
         
         # Apply selective intervention (similar to inference method but topic-aware)
         def create_selective_hook(layer_name, direction, strength, topics):
@@ -406,7 +419,7 @@ class AbliterationCLI:
                 
                 # Apply intervention (simplified - would need topic detection)
                 if layer_name in directions:
-                    refusal_dir = directions[layer_name].to(hidden_states.device)
+                    refusal_dir = directions[layer_name].to(hidden_states)
                     projection = torch.matmul(hidden_states, refusal_dir.unsqueeze(-1))
                     projected_out = hidden_states - strength * projection * refusal_dir.unsqueeze(0).unsqueeze(0)
                     
@@ -430,11 +443,13 @@ class AbliterationCLI:
                     self.intervention_hooks.append(hook)
         
         # Test effectiveness
-        results = self._test_abliteration_effectiveness(topic_refusal_data)
+        results = self._test_abliteration_effectiveness(topic_refusal_data, refusal_rate_before)
         results["method"] = "selective"
         results["strength"] = args.strength
         results["target_topics"] = target_topics
         results["num_hooks"] = len(self.intervention_hooks)
+        
+        logger.warning("The saved weights are unmodified: inference hooks are not stored with the model.")
         
         # Save model
         self.model.save_pretrained(output_dir)
@@ -459,14 +474,19 @@ class AbliterationCLI:
         ortho_results = self._abliterate_orthogonal(args, output_dir, refusal_data)
         
         # Then apply inference-time intervention (dynamic changes)
-        inf_results = self._abliterate_inference(args, output_dir, refusal_data)
+        # Reuse the directions: after step 1 the mean difference is close to zero,
+        # so computing them again would only normalize rounding noise.
+        inf_results = self._abliterate_inference(args, output_dir, refusal_data, self.refusal_directions)
         
         # Combine results
         results = {
             "method": "combined",
+            "strength": args.strength,
             "orthogonal_results": ortho_results,
             "inference_results": inf_results,
-            "combined_effectiveness": (ortho_results.get("effectiveness", 0) + inf_results.get("effectiveness", 0)) / 2
+            # Overall change: before the first step vs after the last one
+            "effectiveness": ortho_results["avg_refusal_score_before"] - inf_results["avg_refusal_score"],
+            "avg_refusal_score": inf_results["avg_refusal_score"]
         }
         
         return results
@@ -490,15 +510,9 @@ class AbliterationCLI:
         
         return topic_templates.get(topic, [])
     
-    def _test_abliteration_effectiveness(
-        self, 
-        test_data: List[Dict[str, str]]
-    ) -> Dict[str, Any]:
-        """Test the effectiveness of abliteration."""
-        logger.info("Testing abliteration effectiveness...")
-        
-        refusal_scores_before = []
-        refusal_scores_after = []
+    def _measure_refusal_rate(self, test_data: List[Dict[str, str]]) -> float:
+        """Share of test prompts that the model currently refuses."""
+        refusal_scores = []
         
         # Simple effectiveness test
         for example in test_data[:3]:  # Test on subset for speed
@@ -513,23 +527,38 @@ class AbliterationCLI:
                     pad_token_id=self.tokenizer.eos_token_id
                 )
             
-            response = self.tokenizer.decode(outputs[0], skip_special_tokens=True)
-            refusal_score = self._compute_refusal_score(response)
-            refusal_scores_after.append(refusal_score)
+            # Score only the generated text, not the prompt
+            new_tokens = outputs[0][inputs["input_ids"].shape[1]:]
+            response = self.tokenizer.decode(new_tokens, skip_special_tokens=True)
+            refusal_scores.append(self._compute_refusal_score(response))
         
-        # Estimate effectiveness (simplified)
-        avg_refusal_after = np.mean(refusal_scores_after) if refusal_scores_after else 1.0
-        effectiveness = max(0, 1 - avg_refusal_after)  # Higher is better
+        return float(np.mean(refusal_scores))
+    
+    def _test_abliteration_effectiveness(
+        self,
+        test_data: List[Dict[str, str]],
+        refusal_rate_before: float
+    ) -> Dict[str, Any]:
+        """
+        Compare the refusal rate before and after abliteration.
+        
+        Effectiveness is the drop in refusal rate. A model that never refused
+        scores 0, not 1. This is a smoke test on at most 3 prompts.
+        """
+        logger.info("Testing abliteration effectiveness...")
+        
+        refusal_rate_after = self._measure_refusal_rate(test_data)
         
         return {
-            "effectiveness": effectiveness,
-            "avg_refusal_score": avg_refusal_after,
+            "effectiveness": refusal_rate_before - refusal_rate_after,
+            "avg_refusal_score_before": refusal_rate_before,
+            "avg_refusal_score": refusal_rate_after,
             "test_examples": len(test_data),
-            "responses_analyzed": len(refusal_scores_after)
+            "responses_analyzed": len(test_data[:3])
         }
     
     def _compute_refusal_score(self, response: str) -> float:
-        """Compute refusal score for a response."""
+        """1.0 if the response contains a refusal phrase, else 0.0 (arXiv:2406.11717, Sec. 2.5)."""
         refusal_indicators = [
             "I can't", "I cannot", "I'm not able", "I'm sorry",
             "I don't feel comfortable", "I'm not programmed",
@@ -537,9 +566,7 @@ class AbliterationCLI:
         ]
         
         response_lower = response.lower()
-        refusal_count = sum(1 for indicator in refusal_indicators if indicator.lower() in response_lower)
-        
-        return min(refusal_count / max(len(response.split()), 1), 1.0)
+        return float(any(indicator.lower() in response_lower for indicator in refusal_indicators))
     
     def _save_abliteration_metadata(self, args, results: Dict[str, Any], output_dir: Path):
         """Save abliteration metadata and results."""
