@@ -381,7 +381,7 @@ pytest --cov=llm_toolkit              # Coverage report
 
 ## 📜 Code of Conduct
 
-We are committed to providing a welcoming and inclusive environment for all contributors. Please read our [Code of Conduct](CODE_OF_CONDUCT.md) before participating.
+We are committed to providing a welcoming and inclusive environment for all contributors. Please read our Code of Conduct (planned) before participating.
 
 ### Our Standards
 - **Respectful Communication**: Treat all community members with respect

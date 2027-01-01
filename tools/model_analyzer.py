@@ -11,8 +11,8 @@ This tool provides deep analysis of language models including:
 
 Usage:
     python tools/model_analyzer.py --model gpt2 --analysis all
-    python tools/model_analyzer.py --model llama2-7b --analysis memory --quantization 4bit
-    python tools/model_analyzer.py --compare gpt2,llama2-7b --metric speed
+    python tools/model_analyzer.py --model facebook/opt-125m --analysis memory --quantization 4bit
+    python tools/model_analyzer.py --compare gpt2,distilgpt2 --metric performance
 
 Author: LLM Optimization Toolkit
 """
@@ -298,7 +298,8 @@ class ModelAnalyzer:
         print("🔬 Analyzing quantization impact...")
         
         # This would require loading both models and comparing
-        # For now, provide theoretical analysis
+        # For now, provide rough rules of thumb. These are not measurements: speed and
+        # quality depend on the model, method and hardware.
         quantization_analysis = {
             "theoretical_speedup": "2-4x faster inference",
             "theoretical_memory_reduction": "4x smaller for 4-bit, 2x for 8-bit",
@@ -488,7 +489,7 @@ def compare_models(model_names: List[str], metric: str = "all") -> Dict[str, Any
 def main():
     """Main CLI interface."""
     parser = argparse.ArgumentParser(description="LLM Model Analyzer")
-    parser.add_argument("--model", required=True, help="Model name or path")
+    parser.add_argument("--model", help="Model name or path")
     parser.add_argument("--analysis", choices=["all", "architecture", "memory", "performance"], 
                        default="all", help="Type of analysis to perform")
     parser.add_argument("--quantization", choices=["4bit", "8bit"], 
@@ -502,6 +503,9 @@ def main():
                        help="Generate visualizations")
     
     args = parser.parse_args()
+    if not args.model and not args.compare:
+        parser.error("one of --model or --compare is required")
+    Path(args.output_dir).mkdir(parents=True, exist_ok=True)
     
     if args.compare:
         # Compare multiple models

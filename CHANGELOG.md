@@ -2,6 +2,30 @@
 
 All notable changes to the LLM Optimization Toolkit are documented in this file.
 
+## [Unreleased] - 2027-01-01 - Research audit
+
+See [`docs/research_audit_2027-01.md`](docs/research_audit_2027-01.md) for the full list, with sources.
+
+### Fixed
+- `python -m llm_toolkit` starts again, and all quantize, abliterate and multimodal methods run
+- The refusal direction is a difference in means, and is removed from the output side of the weights
+- BitNet soft quantization signs, the QLoRA NF4 demo, and parameter counts for 4-bit models
+- The benchmark no longer reports FP16 models as GPTQ or AWQ
+
+### Changed
+- GPTQ uses GPTQModel instead of the archived AutoGPTQ
+- Minimum versions are raised in `requirements.txt`; Python 3.11+ is needed
+- Abliteration `effectiveness` is now the drop in refusal rate
+- Documentation marks planned features, and removes benchmark figures and papers without a source
+
+### Added
+- Offline tests in `tests/`
+
+### Known errors in the 2.0.0 entry below
+The 2.0.0 entry is kept as written. QuIP#, E8P and MoE quantization, the Docker image and "25+ papers" are not in the repository, no source was found for an "E8P" paper, and the benchmark table has no source.
+
+---
+
 ## [2.0.0] - 2024-12-22 - 🚀 Major Update
 
 ### 🌟 **Major New Features**

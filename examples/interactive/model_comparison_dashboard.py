@@ -135,9 +135,9 @@ class ModelComparisonDashboard:
         
         test_prompts = st.sidebar.text_area(
             "Test Prompts (one per line):",
-            value="Hello, how are you?\\nExplain artificial intelligence\\nTell me a joke",
+            value="Hello, how are you?\nExplain artificial intelligence\nTell me a joke",
             height=100
-        ).split('\\n')
+        ).split('\n')
         
         max_length = st.sidebar.slider(
             "Max Generation Length:",
@@ -332,7 +332,7 @@ class ModelComparisonDashboard:
         if method == "baseline":
             model = AutoModelForCausalLM.from_pretrained(
                 model_name,
-                torch_dtype=torch.float16,
+                dtype=torch.float16,
                 device_map="auto"
             )
         
@@ -580,13 +580,13 @@ class ModelComparisonDashboard:
         col1, col2, col3 = st.columns(3)
         
         with col1:
-            st.success(f"🏆 **Memory Champion**\\n{best_memory['model_display_name']} with {best_memory['method_display_name']}")
+            st.success(f"🏆 **Memory Champion**\n{best_memory['model_display_name']} with {best_memory['method_display_name']}")
         
         with col2:
-            st.success(f"⚡ **Speed Champion**\\n{best_speed['model_display_name']} with {best_speed['method_display_name']}")
+            st.success(f"⚡ **Speed Champion**\n{best_speed['model_display_name']} with {best_speed['method_display_name']}")
         
         with col3:
-            st.success(f"🎯 **Quality Champion**\\n{best_quality['model_display_name']} with {best_quality['method_display_name']}")
+            st.success(f"🎯 **Quality Champion**\n{best_quality['model_display_name']} with {best_quality['method_display_name']}")
     
     def _display_performance_analysis(self, results: List[Dict]):
         """Display performance analysis."""
@@ -597,7 +597,7 @@ class ModelComparisonDashboard:
         perf_data = []
         for result in results:
             perf_data.append({
-                "Configuration": f"{result['model_display_name']}\\n{result['method_display_name']}",
+                "Configuration": f"{result['model_display_name']}\n{result['method_display_name']}",
                 "Model": result['model_display_name'],
                 "Method": result['method_display_name'],
                 "Memory Usage (MB)": result['memory_usage_mb'],
@@ -666,7 +666,7 @@ class ModelComparisonDashboard:
         quality_data = []
         for result in results:
             quality_data.append({
-                "Configuration": f"{result['model_display_name']}\\n{result['method_display_name']}",
+                "Configuration": f"{result['model_display_name']}\n{result['method_display_name']}",
                 "Coherence Score": result['quality_metrics']['avg_coherence'],
                 "Avg Response Length": result['quality_metrics']['avg_response_length']
             })
@@ -771,27 +771,27 @@ class ModelComparisonDashboard:
         """Generate a comprehensive report."""
         
         report_lines = []
-        report_lines.append("# LLM Optimization Comparison Report\\n")
-        report_lines.append(f"Generated on: {time.strftime('%Y-%m-%d %H:%M:%S')}\\n\\n")
+        report_lines.append("# LLM Optimization Comparison Report\n")
+        report_lines.append(f"Generated on: {time.strftime('%Y-%m-%d %H:%M:%S')}\n\n")
         
         # Executive Summary
-        report_lines.append("## Executive Summary\\n")
-        report_lines.append(f"- Total configurations tested: {len(results)}\\n")
+        report_lines.append("## Executive Summary\n")
+        report_lines.append(f"- Total configurations tested: {len(results)}\n")
         
         best_memory = min(results, key=lambda x: x['memory_usage_mb'])
         best_speed = max(results, key=lambda x: x['inference_metrics']['throughput_tokens_per_sec'])
         
-        report_lines.append(f"- Best memory efficiency: {best_memory['model_display_name']} with {best_memory['method_display_name']} ({best_memory['memory_usage_mb']:.1f} MB)\\n")
-        report_lines.append(f"- Best speed: {best_speed['model_display_name']} with {best_speed['method_display_name']} ({best_speed['inference_metrics']['throughput_tokens_per_sec']:.1f} tokens/s)\\n\\n")
+        report_lines.append(f"- Best memory efficiency: {best_memory['model_display_name']} with {best_memory['method_display_name']} ({best_memory['memory_usage_mb']:.1f} MB)\n")
+        report_lines.append(f"- Best speed: {best_speed['model_display_name']} with {best_speed['method_display_name']} ({best_speed['inference_metrics']['throughput_tokens_per_sec']:.1f} tokens/s)\n\n")
         
         # Detailed Results
-        report_lines.append("## Detailed Results\\n")
+        report_lines.append("## Detailed Results\n")
         for result in results:
-            report_lines.append(f"### {result['model_display_name']} - {result['method_display_name']}\\n")
-            report_lines.append(f"- Model Size: {result['model_size_mb']:.1f} MB\\n")
-            report_lines.append(f"- Memory Usage: {result['memory_usage_mb']:.1f} MB\\n")
-            report_lines.append(f"- Throughput: {result['inference_metrics']['throughput_tokens_per_sec']:.1f} tokens/s\\n")
-            report_lines.append(f"- Coherence Score: {result['quality_metrics']['avg_coherence']:.2f}\\n\\n")
+            report_lines.append(f"### {result['model_display_name']} - {result['method_display_name']}\n")
+            report_lines.append(f"- Model Size: {result['model_size_mb']:.1f} MB\n")
+            report_lines.append(f"- Memory Usage: {result['memory_usage_mb']:.1f} MB\n")
+            report_lines.append(f"- Throughput: {result['inference_metrics']['throughput_tokens_per_sec']:.1f} tokens/s\n")
+            report_lines.append(f"- Coherence Score: {result['quality_metrics']['avg_coherence']:.2f}\n\n")
         
         report_content = "".join(report_lines)
         

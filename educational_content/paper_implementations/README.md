@@ -1,78 +1,80 @@
 # Academic Paper Implementations
 
-This directory contains faithful implementations of key research papers in LLM quantization and abliteration, organized by institution and research group.
+This directory is for implementations of key research papers in LLM quantization and abliteration.
 
-## 📚 Implemented Papers
+> **Status:** only [`core/qlora_paper.py`](./core/qlora_paper.py) exists. It loads a model with the paper's configuration and demonstrates NF4 and double quantization. It does not train or reproduce the paper's results. Everything else on this page is planned. See the [audit report](../../docs/research_audit_2027-01.md).
+
+## 📚 Papers
 
 ### Google Research
 - **PaLM: Scaling Language Modeling with Pathways** (Chowdhery et al., 2022)
-  - Implementation: `google/palm_quantization.py`
+  - Implementation: `google/palm_quantization.py` (planned)
   - Focus: Efficient quantization of 540B parameter models
   - Key Techniques: Pathway-aware quantization, sparse attention optimization
 
 - **Flan-T5: Scaling Instruction-Finetuned Language Models** (Chung et al., 2022)
-  - Implementation: `google/flan_t5_optimization.py`
+  - Implementation: `google/flan_t5_optimization.py` (planned)
   - Focus: Instruction-tuned model compression
   - Key Techniques: Task-aware quantization, multi-task preservation
 
 ### Meta Research
 - **LLaMA: Open and Efficient Foundation Language Models** (Touvron et al., 2023)
-  - Implementation: `meta/llama_quantization.py`
+  - Implementation: `meta/llama_quantization.py` (planned)
   - Focus: Efficient inference for 7B-65B models
   - Key Techniques: RMSNorm quantization, SwiGLU optimization
 
 - **Code Llama: Open Foundation Models for Code** (Rozière et al., 2023)
-  - Implementation: `meta/code_llama_optimization.py`
+  - Implementation: `meta/code_llama_optimization.py` (planned)
   - Focus: Code generation model efficiency
   - Key Techniques: Code-aware quantization, syntax preservation
 
 ### OpenAI Research
 - **GPT-4 Technical Report** (OpenAI, 2023)
-  - Implementation: `openai/gpt4_techniques.py`
+  - Implementation: `openai/gpt4_techniques.py` (planned)
   - Focus: Large-scale model optimization principles
   - Key Techniques: Mixture of experts quantization, attention optimization
 
 ### Stanford Research
 - **Alpaca: A Strong, Replicable Instruction-Following Model** (Taori et al., 2023)
-  - Implementation: `stanford/alpaca_optimization.py`
+  - Implementation: `stanford/alpaca_optimization.py` (planned)
   - Focus: Instruction-following model compression
   - Key Techniques: Self-instruct preservation, fine-tuning aware quantization
 
 ### UC Berkeley
 - **Vicuna: An Open-Source Chatbot Impressing GPT-4** (Chiang et al., 2023)
-  - Implementation: `berkeley/vicuna_optimization.py`
+  - Implementation: `berkeley/vicuna_optimization.py` (planned)
   - Focus: Conversational model efficiency
   - Key Techniques: Conversation-aware quantization, multi-turn optimization
 
 ### Core Quantization Papers
 - **GPTQ: Accurate Post-Training Quantization for Generative Pre-trained Transformers** (Frantar et al., 2022)
-  - Implementation: `core/gptq_paper.py`
+  - Implementation: `core/gptq_paper.py` (planned)
   - Original paper implementation with detailed comments
 
-- **QLoRA: Efficient Finetuning of Quantized LLMs** (Dettmers et al., 2023)
+- ✅ **QLoRA: Efficient Finetuning of Quantized LLMs** (Dettmers et al., 2023)
   - Implementation: `core/qlora_paper.py`
-  - Complete reproduction of paper experiments
+  - Model configuration, NF4 and double quantization demos
 
 - **AWQ: Activation-aware Weight Quantization for LLM Compression** (Lin et al., 2023)
-  - Implementation: `core/awq_paper.py`
+  - Implementation: `core/awq_paper.py` (planned)
   - Activation analysis and weight importance scoring
 
 - **SmoothQuant: Accurate and Efficient Post-Training Quantization** (Xiao et al., 2022)
-  - Implementation: `core/smoothquant_paper.py`
+  - Implementation: `core/smoothquant_paper.py` (planned)
   - Smooth activation quantization techniques
 
 ### Abliteration Research
 - **Representation Engineering: A Top-Down Approach to AI Transparency** (Zou et al., 2023)
-  - Implementation: `abliteration/representation_engineering.py`
+  - Implementation: `abliteration/representation_engineering.py` (planned)
   - Concept activation vectors and steering
 
 - **Inference-Time Intervention: Eliciting Truthful Answers from a Language Model** (Li et al., 2023)
-  - Implementation: `abliteration/inference_intervention.py`
+  - Implementation: `abliteration/inference_intervention.py` (planned)
   - Runtime behavior modification techniques
 
 ## 🔬 Research Methodology
 
-Each implementation follows these principles:
+Implementations should follow these principles:
 
 ### 1. Faithful Reproduction
 - Exact algorithm implementation as described in papers
@@ -98,42 +100,19 @@ Each implementation follows these principles:
 
 ### Running Paper Implementations
 
-```python
-# Example: Run GPTQ paper implementation
-from educational_content.paper_implementations.core.gptq_paper import GPTQPaperImplementation
-
-# Initialize with paper's exact configuration
-gptq = GPTQPaperImplementation(
-    model_name="facebook/opt-125m",
-    bits=4,
-    group_size=128,
-    # Paper's exact hyperparameters
-    damp_percent=0.01,
-    desc_act=False
-)
-
-# Reproduce paper's experiments
-results = gptq.run_paper_experiments()
-gptq.compare_with_paper_results(results)
+```bash
+python educational_content/paper_implementations/core/qlora_paper.py
 ```
 
-### Educational Notebooks
+For GPTQ and AWQ, see [`advanced_quantization/`](../../advanced_quantization/).
 
-Each implementation includes Jupyter notebooks with:
+### Educational Notebooks (planned)
+
+Each implementation should come with Jupyter notebooks that have:
 - Interactive explanations of algorithms
 - Step-by-step code execution
 - Visualization of intermediate results
 - Comparison with paper claims
-
-### Benchmarking Scripts
-
-```bash
-# Run comprehensive benchmarks matching paper results
-python -m educational_content.paper_implementations.benchmark \
-    --paper gptq \
-    --model opt-125m \
-    --reproduce-table-1
-```
 
 ## 🎯 Learning Objectives
 
@@ -152,9 +131,9 @@ python -m educational_content.paper_implementations.benchmark \
 - Develop novel quantization techniques
 - Conduct original research building on implemented papers
 
-## 📊 Benchmark Results
+## 📊 Benchmark Results (planned)
 
-All implementations include benchmark results comparing:
+Implementations should include benchmark results comparing:
 - Original paper claims vs. our reproduction
 - Performance across different model sizes
 - Memory usage and inference speed

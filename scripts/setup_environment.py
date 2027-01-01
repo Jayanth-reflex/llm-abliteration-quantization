@@ -94,7 +94,6 @@ class EnvironmentSetup:
             "peft": "0.6.0",
             "datasets": "2.14.0",
             "evaluate": "0.4.0",
-            "scikit-learn": "1.0.0",
             "matplotlib": "3.5.0",
             "seaborn": "0.11.0",
             "pandas": "1.3.0",
@@ -140,14 +139,14 @@ class EnvironmentSetup:
         # Generate setup report
         self._generate_setup_report()
         
-        print("\\n✅ Setup completed successfully!")
+        print("\n✅ Setup completed successfully!")
         print("🎉 You're ready to use the LLM Optimization Toolkit!")
         
         return True
     
     def _check_system_compatibility(self) -> bool:
         """Check if the system meets minimum requirements."""
-        print("\\n🔍 Checking system compatibility...")
+        print("\n🔍 Checking system compatibility...")
         
         compatible = True
         
@@ -194,18 +193,18 @@ class EnvironmentSetup:
     
     def _interactive_setup(self) -> bool:
         """Interactive setup with user prompts."""
-        print("\\n🛠️  Interactive Setup")
+        print("\n🛠️  Interactive Setup")
         print("-" * 30)
         
         # Ask about installation preferences
-        print("\\nChoose installation options:")
+        print("\nChoose installation options:")
         print("1. Full installation (all features)")
         print("2. Minimal installation (core features only)")
         print("3. Development installation (includes dev tools)")
         print("4. Custom installation")
         
         while True:
-            choice = input("\\nEnter your choice (1-4): ").strip()
+            choice = input("\nEnter your choice (1-4): ").strip()
             if choice in ["1", "2", "3", "4"]:
                 break
             print("Invalid choice. Please enter 1, 2, 3, or 4.")
@@ -221,7 +220,7 @@ class EnvironmentSetup:
     
     def _automatic_setup(self) -> bool:
         """Automatic setup without user interaction."""
-        print("\\n🤖 Automatic Setup")
+        print("\n🤖 Automatic Setup")
         print("-" * 20)
         
         # Determine best installation based on system
@@ -234,7 +233,7 @@ class EnvironmentSetup:
     
     def _install_full(self) -> bool:
         """Install full version with all features."""
-        print("\\n📦 Installing full version...")
+        print("\n📦 Installing full version...")
         
         packages_to_install = list(self.requirements.keys())
         
@@ -243,8 +242,7 @@ class EnvironmentSetup:
             "jupyter",
             "streamlit",
             "plotly",
-            "auto-gptq",
-            "awq",
+            "gptqmodel",
             "flash-attn"
         ]
         
@@ -254,7 +252,7 @@ class EnvironmentSetup:
     
     def _install_minimal(self) -> bool:
         """Install minimal version with core features only."""
-        print("\\n📦 Installing minimal version...")
+        print("\n📦 Installing minimal version...")
         
         core_packages = [
             "torch",
@@ -269,7 +267,7 @@ class EnvironmentSetup:
     
     def _install_development(self) -> bool:
         """Install development version with dev tools."""
-        print("\\n📦 Installing development version...")
+        print("\n📦 Installing development version...")
         
         packages_to_install = list(self.requirements.keys())
         
@@ -290,7 +288,7 @@ class EnvironmentSetup:
     
     def _install_custom(self) -> bool:
         """Custom installation with user selection."""
-        print("\\n📦 Custom Installation")
+        print("\n📦 Custom Installation")
         print("Select packages to install:")
         
         available_packages = list(self.requirements.keys())
@@ -299,7 +297,7 @@ class EnvironmentSetup:
         for i, package in enumerate(available_packages, 1):
             print(f"{i:2d}. {package}")
         
-        print("\\nEnter package numbers separated by commas (e.g., 1,2,5-8):")
+        print("\nEnter package numbers separated by commas (e.g., 1,2,5-8):")
         print("Or enter 'all' to select all packages")
         
         selection = input("Selection: ").strip()
@@ -324,7 +322,7 @@ class EnvironmentSetup:
     
     def _install_packages(self, packages: List[str]) -> bool:
         """Install specified packages."""
-        print(f"\\n📥 Installing {len(packages)} packages...")
+        print(f"\n📥 Installing {len(packages)} packages...")
         
         failed_packages = []
         
@@ -365,11 +363,11 @@ class EnvironmentSetup:
                 self.setup_log.append(f"Error installing {package}: {str(e)}")
         
         if failed_packages:
-            print(f"\\n⚠️  Failed to install {len(failed_packages)} packages:")
+            print(f"\n⚠️  Failed to install {len(failed_packages)} packages:")
             for package in failed_packages:
                 print(f"   - {package}")
             
-            retry = input("\\nRetry failed packages? (y/n): ").strip().lower()
+            retry = input("\nRetry failed packages? (y/n): ").strip().lower()
             if retry == 'y':
                 return self._install_packages(failed_packages)
         
@@ -377,27 +375,29 @@ class EnvironmentSetup:
     
     def _check_installation(self) -> bool:
         """Check if packages are properly installed."""
-        print("\\n🔍 Checking installation...")
+        print("\n🔍 Checking installation...")
         
         missing_packages = []
+        # Packages whose import name differs from their PyPI name
+        import_names = {"pillow": "PIL", "protobuf": "google.protobuf"}
         
         for package in self.requirements:
             try:
-                importlib.import_module(package.replace('-', '_'))
+                importlib.import_module(import_names.get(package.lower(), package.replace('-', '_')))
                 print(f"✅ {package}")
             except ImportError:
                 print(f"❌ {package}")
                 missing_packages.append(package)
         
         if missing_packages:
-            print(f"\\n⚠️  Missing packages: {', '.join(missing_packages)}")
+            print(f"\n⚠️  Missing packages: {', '.join(missing_packages)}")
             return False
         
         return True
     
     def _verify_installation(self) -> bool:
         """Verify that the installation works correctly."""
-        print("\\n🧪 Verifying installation...")
+        print("\n🧪 Verifying installation...")
         
         # Test basic imports
         test_imports = [
@@ -438,7 +438,7 @@ class EnvironmentSetup:
     
     def _configure_environment(self):
         """Configure environment variables and settings."""
-        print("\\n⚙️  Configuring environment...")
+        print("\n⚙️  Configuring environment...")
         
         # Create configuration directory
         config_dir = Path.home() / ".llm_optimization"
@@ -458,7 +458,6 @@ class EnvironmentSetup:
         # Set environment variables
         env_vars = {
             "TOKENIZERS_PARALLELISM": "false",  # Avoid warnings
-            "TRANSFORMERS_CACHE": str(config_dir / "cache"),
             "HF_HOME": str(config_dir / "huggingface")
         }
         
@@ -470,25 +469,25 @@ class EnvironmentSetup:
     
     def _generate_setup_report(self):
         """Generate a setup report."""
-        print("\\n📋 Generating setup report...")
+        print("\n📋 Generating setup report...")
         
         report_lines = [
-            "# LLM Optimization Toolkit - Setup Report\\n",
-            f"Setup completed on: {Path(__file__).stat().st_mtime}\\n\\n",
-            "## System Information\\n"
+            "# LLM Optimization Toolkit - Setup Report\n",
+            f"Setup completed on: {Path(__file__).stat().st_mtime}\n\n",
+            "## System Information\n"
         ]
         
         for key, value in self.system_info.items():
-            report_lines.append(f"- {key}: {value}\\n")
+            report_lines.append(f"- {key}: {value}\n")
         
-        report_lines.append("\\n## Installation Log\\n")
+        report_lines.append("\n## Installation Log\n")
         for log_entry in self.setup_log:
-            report_lines.append(f"- {log_entry}\\n")
+            report_lines.append(f"- {log_entry}\n")
         
-        report_lines.append("\\n## Next Steps\\n")
-        report_lines.append("1. Try the quick start guide: `python -m llm_toolkit --help`\\n")
-        report_lines.append("2. Run the interactive tutorial: `jupyter notebook tutorials/beginner/01_quantization_basics.ipynb`\\n")
-        report_lines.append("3. Test with a simple quantization: `python -m llm_toolkit quantize --model gpt2 --method qlora`\\n")
+        report_lines.append("\n## Next Steps\n")
+        report_lines.append("1. Try the quick start guide: `python -m llm_toolkit --help`\n")
+        report_lines.append("2. Run the interactive tutorial: `jupyter notebook tutorials/beginner/01_quantization_basics.ipynb`\n")
+        report_lines.append("3. Test with a simple quantization: `python -m llm_toolkit quantize --model gpt2 --method qlora`\n")
         
         # Save report
         with open("setup_report.md", 'w') as f:
@@ -498,7 +497,7 @@ class EnvironmentSetup:
     
     def troubleshoot(self):
         """Provide troubleshooting assistance."""
-        print("\\n🔧 Troubleshooting Assistant")
+        print("\n🔧 Troubleshooting Assistant")
         print("=" * 40)
         
         # Common issues and solutions
@@ -529,7 +528,7 @@ class EnvironmentSetup:
             ]
         }
         
-        print("Common issues and solutions:\\n")
+        print("Common issues and solutions:\n")
         for issue, solutions in issues.items():
             print(f"**{issue}:**")
             for solution in solutions:
@@ -537,7 +536,7 @@ class EnvironmentSetup:
             print()
         
         # System diagnostics
-        print("\\n🔍 System Diagnostics:")
+        print("\n🔍 System Diagnostics:")
         print(f"Python: {sys.version}")
         print(f"Platform: {platform.platform()}")
         

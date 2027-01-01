@@ -31,19 +31,15 @@ Get instant answers to the most common questions about LLM optimization, our too
 ### **Q: What's the difference between quantization methods?**
 **A:** Here's a quick comparison:
 
-| Method | Memory Reduction | Speed | Quality | Best For |
-|--------|------------------|-------|---------|----------|
-| **QLoRA** | 4x | 3x | 95% | Fine-tuning, general use |
-| **GPTQ** | 4x | 3x | 97% | Post-training, production |
-| **AWQ** | 4x | 3x | 98% | Activation-aware optimization |
-| **BitNet** | 10x | 8x | 96% | Extreme compression (2024) |
+| Method | Typical bits | How it works | Best For |
+|--------|--------------|--------------|----------|
+| **QLoRA (NF4)** | 4 | Rounds weights at load time, no calibration | Fine-tuning, general use |
+| **GPTQ** | 2-8 | Calibrated, layer by layer | Post-training, inference |
+| **AWQ** | 4 | Calibrated, scales the channels that matter most | Post-training, inference |
+| **BitNet b1.58** | 1.58 | Trained from scratch with ternary weights | Models designed for it |
 
 ### **Q: Will quantization hurt my model's performance?**
-**A:** Modern quantization methods preserve 95-98% of original performance:
-- **4-bit quantization**: Typically 2-5% quality loss
-- **8-bit quantization**: Usually <2% quality loss
-- **Smart techniques**: QLoRA, AWQ minimize quality impact
-- **Trade-off**: Slight quality loss for major efficiency gains
+**A:** Usually a little at 8 and 4 bits, and more below that. The size of the effect depends on the model, method and task, so measure it on your own task. Good accuracy does not guarantee unchanged safety behavior ([arXiv:2502.15799](https://arxiv.org/abs/2502.15799), [arXiv:2606.10154](https://arxiv.org/abs/2606.10154)).
 
 ### **Q: Can I quantize any model?**
 **A:** Most modern LLMs support quantization:
@@ -251,7 +247,7 @@ python quick_start.py
 
 ### **Q: Installation failed. What should I do?**
 **A:** Common fixes:
-1. **Python Version**: Ensure Python 3.8+ is installed
+1. **Python Version**: Ensure Python 3.11+ is installed
 2. **Virtual Environment**: Use conda or venv for isolation
 3. **CUDA Issues**: Check NVIDIA driver compatibility
 4. **Permission Errors**: Use `--user` flag with pip

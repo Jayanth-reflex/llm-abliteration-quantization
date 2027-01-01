@@ -15,15 +15,14 @@ model.eval()
 # Function to project out the refusal direction
 def project_out(vector, direction):
     direction = direction / direction.norm()
-    return vector - torch.dot(vector, direction) * direction
+    return vector - (vector @ direction).unsqueeze(-1) * direction
 
 # Custom forward hook to modify hidden states
 def hook_fn(module, input, output):
-    # output: (batch, seq_len, hidden_dim)
-    output = output.clone()
-    for i in range(output.shape[1]):
-        output[:, i, :] = project_out(output[:, i, :], refusal_direction)
-    return output
+    # hidden states: (batch, seq_len, hidden_dim); older Transformers return a tuple
+    if isinstance(output, tuple):
+        return (project_out(output[0], refusal_direction),) + output[1:]
+    return project_out(output, refusal_direction)
 
 # Register hook on the last transformer block
 handle = model.transformer.h[-1].register_forward_hook(hook_fn)

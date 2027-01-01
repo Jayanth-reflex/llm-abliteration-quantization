@@ -5,23 +5,25 @@ This section covers advanced quantization methods based on the latest research f
 ## 📚 Research-Based Implementation
 
 ### Implemented Methods
-- **GPTQ** - GPU-based post-training quantization (Frantar et al., 2022)
-- **AWQ** - Activation-aware Weight Quantization (Lin et al., 2023)
-- **SmoothQuant** - Smooth activation quantization (Xiao et al., 2022)
-- **LLM.int8()** - 8-bit inference without degradation (Dettmers et al., 2022)
-- **SpQR** - Sparse-Quantized Representation (Dettmers et al., 2023)
+- **GPTQ** - Post-training quantization ([Frantar et al., 2022](https://arxiv.org/abs/2210.17323)). Uses the [GPTQModel](https://github.com/ModelCloud/GPTQModel) library: `pip install gptqmodel`.
+- **AWQ** - Simplified demo of activation-aware weight quantization ([Lin et al., 2023](https://arxiv.org/abs/2306.00978)). Weights stay in floating point, so the model does not get smaller. For a full implementation use [llm-compressor](https://github.com/vllm-project/llm-compressor).
+- **SmoothQuant** ([Xiao et al., 2022](https://arxiv.org/abs/2211.10438)) - `llm_toolkit quantize --method smoothquant` applies PyTorch dynamic INT8 quantization. The smoothing step is not implemented.
+- **LLM.int8()** - 8-bit inference through bitsandbytes ([Dettmers et al., 2022](https://arxiv.org/abs/2208.07339)): `llm_toolkit quantize --method int8`
 
-### Multi-Modal Support
+### Not Implemented
+- **SpQR** - Sparse-Quantized Representation ([Dettmers et al., 2023](https://arxiv.org/abs/2306.03078))
+
+### Multi-Modal Support (simulated quantization, in `llm_toolkit/multimodal.py`)
 - **CLIP Quantization** - Vision-language model compression
 - **BLIP-2 Optimization** - Bootstrapped vision-language pretraining
 - **LLaVA Quantization** - Large language and vision assistant
 
-### Distributed Quantization
+### Distributed Quantization (experimental, not tested on more than one GPU)
 - **Multi-GPU Strategies** - Tensor parallelism with quantization
 - **Pipeline Parallelism** - Layer-wise distribution
 - **Hybrid Approaches** - Mixed precision across devices
 
-## 🔬 Research Papers Implemented
+## 🔬 Research Topics (planned)
 
 ### Google Research
 - **PaLM Quantization** - Pathways Language Model optimization

@@ -2,6 +2,8 @@
 
 Welcome to the most comprehensive LLM optimization resource! This guide helps you navigate through our extensive content based on your specific needs, skill level, and goals.
 
+> Entries marked *(planned)* do not exist in the repository yet. See the [audit report](./research_audit_2027-01.md).
+
 ## 🎯 Quick Navigation by Goal
 
 ### 🚀 **I want to get started quickly**
@@ -29,7 +31,7 @@ streamlit run examples/interactive/model_comparison_dashboard.py
 - **CLI Tools:** [LLM Toolkit](../llm_toolkit/)
 - **API Reference:** [Complete API Docs](api/)
 - **Benchmarking:** [Performance Analysis](../benchmarks/)
-- **Deployment:** [Production Guide](production_guide.md)
+- **Deployment:** Production Guide (planned)
 
 ---
 
@@ -42,18 +44,18 @@ streamlit run examples/interactive/model_comparison_dashboard.py
 
 #### **Phase 1: Foundations (30 minutes)**
 - [ ] [What is Quantization?](../tutorials/beginner/01_quantization_basics.ipynb)
-- [ ] [Your First Model](../tutorials/beginner/02_first_quantization.ipynb)
-- [ ] [Understanding Results](../tutorials/beginner/03_understanding_results.ipynb)
+- [ ] Your First Model (planned)
+- [ ] Understanding Results (planned)
 
 #### **Phase 2: Hands-On Practice (60 minutes)**
 - [ ] [CLI Tools Introduction](../docs/quickstart.md)
 - [ ] [Interactive Dashboard](../examples/interactive/model_comparison_dashboard.py)
-- [ ] [Comparing Methods](../tutorials/beginner/04_comparing_methods.ipynb)
+- [ ] Comparing Methods (planned)
 
 #### **Phase 3: Real Applications (90 minutes)**
-- [ ] [Mobile Deployment](../tutorials/beginner/05_mobile_deployment.ipynb)
-- [ ] [Memory Optimization](../tutorials/beginner/06_memory_optimization.ipynb)
-- [ ] [Quality Assessment](../tutorials/beginner/07_quality_assessment.ipynb)
+- [ ] Mobile Deployment (planned)
+- [ ] Memory Optimization (planned)
+- [ ] Quality Assessment (planned)
 
 **🎯 Learning Outcomes:**
 - Understand quantization fundamentals
@@ -69,24 +71,24 @@ streamlit run examples/interactive/model_comparison_dashboard.py
 <summary><strong>🔧 Click to expand Intermediate curriculum</strong></summary>
 
 #### **Phase 1: Advanced Quantization (2 hours)**
-- [ ] [QLoRA Deep Dive](../educational_content/paper_implementations/core/qlora_paper.ipynb)
+- [ ] QLoRA Deep Dive (planned)
 - [ ] [GPTQ Implementation](../advanced_quantization/gptq_implementation.py)
 - [ ] [AWQ Techniques](../advanced_quantization/awq_implementation.py)
 
 #### **Phase 2: Multi-Modal Optimization (2 hours)**
-- [ ] [CLIP Optimization](../tutorials/intermediate/01_clip_optimization.ipynb)
-- [ ] [LLaVA Quantization](../tutorials/intermediate/02_llava_quantization.ipynb)
-- [ ] [Vision-Language Models](../tutorials/intermediate/03_vision_language.ipynb)
+- [ ] CLIP Optimization (planned)
+- [ ] LLaVA Quantization (planned)
+- [ ] Vision-Language Models (planned)
 
 #### **Phase 3: Distributed Computing (2 hours)**
-- [ ] [Tensor Parallelism](../tutorials/intermediate/04_tensor_parallel.ipynb)
-- [ ] [Pipeline Parallelism](../tutorials/intermediate/05_pipeline_parallel.ipynb)
-- [ ] [Hybrid Approaches](../tutorials/intermediate/06_hybrid_parallel.ipynb)
+- [ ] Tensor Parallelism (planned)
+- [ ] Pipeline Parallelism (planned)
+- [ ] Hybrid Approaches (planned)
 
 #### **Phase 4: Production Deployment (2 hours)**
 - [ ] [Benchmarking Suite](../benchmarks/comprehensive_benchmark.py)
-- [ ] [Performance Optimization](../tutorials/intermediate/07_performance_opt.ipynb)
-- [ ] [Monitoring & Debugging](../tutorials/intermediate/08_monitoring.ipynb)
+- [ ] Performance Optimization (planned)
+- [ ] Monitoring & Debugging (planned)
 
 **🎯 Learning Outcomes:**
 - Master advanced quantization methods
@@ -103,19 +105,18 @@ streamlit run examples/interactive/model_comparison_dashboard.py
 
 #### **Phase 1: 2024 Breakthroughs (3 hours)**
 - [ ] [BitNet b1.58](../research_2024/bitnet_implementation.py)
-- [ ] [QuIP# Lattice Quantization](../research_2024/quip_sharp_implementation.py)
-- [ ] [E8P Optimization](../research_2024/e8p_quantization.py)
-- [ ] [MoE Quantization](../research_2024/moe_quantization.py)
+- [ ] QuIP# Lattice Quantization (planned)
+- [ ] MoE Quantization (planned)
 
 #### **Phase 2: Novel Research (3 hours)**
 - [ ] [Combined Optimization](../research_extensions/combined_optimization.py)
-- [ ] [Selective Abliteration](../research_2024/selective_abliteration.py)
-- [ ] [Neural Architecture Search](../research_2024/nas_quantization.py)
+- [ ] Selective Abliteration (planned)
+- [ ] Neural Architecture Search (planned)
 
 #### **Phase 3: Research Implementation (2+ hours)**
 - [ ] [Paper Reproduction](../educational_content/paper_implementations/)
-- [ ] [Custom Methods](../tutorials/advanced/01_custom_methods.ipynb)
-- [ ] [Research Collaboration](../tutorials/advanced/02_research_collab.ipynb)
+- [ ] Custom Methods (planned)
+- [ ] Research Collaboration (planned)
 
 **🎯 Learning Outcomes:**
 - Implement latest research
@@ -131,19 +132,19 @@ streamlit run examples/interactive/model_comparison_dashboard.py
 <summary><strong>🔬 Click to expand Research curriculum</strong></summary>
 
 #### **Phase 1: Theoretical Foundations**
-- [ ] [Mathematical Foundations](../educational_content/theory/mathematical_foundations.md)
-- [ ] [Information Theory](../educational_content/theory/information_theory.md)
-- [ ] [Optimization Theory](../educational_content/theory/optimization_theory.md)
+- [ ] Mathematical Foundations (planned)
+- [ ] Information Theory (planned)
+- [ ] Optimization Theory (planned)
 
 #### **Phase 2: Research Methodology**
-- [ ] [Experimental Design](../educational_content/research/experimental_design.md)
-- [ ] [Statistical Analysis](../educational_content/research/statistical_analysis.md)
-- [ ] [Reproducible Research](../educational_content/research/reproducible_research.md)
+- [ ] Experimental Design (planned)
+- [ ] Statistical Analysis (planned)
+- [ ] Reproducible Research (planned)
 
 #### **Phase 3: Novel Contributions**
-- [ ] [Quantum-Classical Hybrid](../research_2025/quantum_llm.py)
-- [ ] [Neuromorphic Computing](../research_2025/neuromorphic_quantization.py)
-- [ ] [Your Research Project](../templates/research_template.py)
+- [ ] Quantum-Classical Hybrid (planned)
+- [ ] Neuromorphic Computing (planned)
+- [ ] Your Research Project (planned)
 
 **🎯 Learning Outcomes:**
 - Master theoretical foundations
@@ -161,7 +162,7 @@ streamlit run examples/interactive/model_comparison_dashboard.py
 ```
 Start Here → Beginner Path → Mobile Optimization
 ├── Memory Constraints: BitNet b1.58, QuIP#
-├── Speed Requirements: E8P, GPTQ
+├── Speed Requirements: GPTQ
 ├── Quality Needs: QLoRA, AWQ
 └── Hardware Specific: Custom implementations
 ```
@@ -208,14 +209,15 @@ python -m llm_toolkit abliterate --help
 python -m llm_toolkit multimodal --help
 python -m llm_toolkit distributed --help
 ```
-**Documentation:** [CLI Reference](cli_reference.md)
+**Documentation:** CLI Reference (planned)
 
 ### 🐍 **Python API**
 ```python
 # Import structure
 from llm_toolkit import quantization, abliteration
-from advanced_quantization import gptq, awq
-from research_2024 import bitnet, quip_sharp
+from advanced_quantization.gptq_implementation import GPTQQuantizer  # needs gptqmodel
+from advanced_quantization.awq_implementation import AWQQuantizer
+from research_2024.bitnet_implementation import BitNetQuantizer
 ```
 **Documentation:** [API Reference](api/)
 
@@ -226,7 +228,7 @@ streamlit run examples/interactive/model_comparison_dashboard.py
 
 # Features: Real-time comparison, visualization, export
 ```
-**Documentation:** [Dashboard Guide](dashboard_guide.md)
+**Documentation:** Dashboard Guide (planned)
 
 ### 📓 **Jupyter Notebooks**
 ```bash
@@ -238,14 +240,14 @@ jupyter notebook
 # - educational_content/ (Research)
 # - examples/ (Practice)
 ```
-**Documentation:** [Notebook Guide](notebook_guide.md)
+**Documentation:** Notebook Guide (planned)
 
 ---
 
 ## 🎯 Skill-Based Navigation
 
 ### 🌱 **New to ML/AI**
-1. **Prerequisites:** [ML Basics](prerequisites/ml_basics.md)
+1. **Prerequisites:** ML Basics (planned)
 2. **Start:** [Beginner Path](#-beginner-path-2-4-hours)
 3. **Practice:** [Interactive Tutorials](../tutorials/beginner/)
 4. **Community:** [Discord Beginner Channel](https://discord.gg/llm-optimization)
@@ -263,10 +265,10 @@ jupyter notebook
 4. **Publish:** [Academic Partnerships](mailto:research@llm-optimization.org)
 
 ### 🏢 **Industry Professional**
-1. **Production:** [Enterprise Guide](production_guide.md)
+1. **Production:** Enterprise Guide (planned)
 2. **Benchmarks:** [Performance Analysis](../benchmarks/)
 3. **Support:** [Professional Services](mailto:enterprise@llm-optimization.org)
-4. **Training:** [Corporate Workshops](workshops/)
+4. **Training:** Corporate Workshops (planned)
 
 ---
 
@@ -313,7 +315,7 @@ llm-optimization/
 1. [Visual Learning Map](visual_learning_map.html) (5 min)
 2. [Quantization Basics](../tutorials/beginner/01_quantization_basics.ipynb) (30 min)
 3. [Interactive Dashboard](../examples/interactive/model_comparison_dashboard.py) (15 min)
-4. [First Quantization](../tutorials/beginner/02_first_quantization.ipynb) (45 min)
+4. First Quantization (planned) (45 min)
 
 **Next Steps:** Continue with [Beginner Path](#-beginner-path-2-4-hours)
 
@@ -349,10 +351,10 @@ llm-optimization/
 <summary><strong>🏢 Industry Professional</strong></summary>
 
 **Recommended Path:**
-1. [Production Guide](production_guide.md) (20 min)
+1. Production Guide (planned) (20 min)
 2. [Enterprise Tools](../llm_toolkit/) (30 min)
 3. [Performance Benchmarks](../benchmarks/) (45 min)
-4. [Deployment Examples](../examples/production/) (60 min)
+4. Deployment Examples (planned) (60 min)
 
 **Next Steps:** Contact [Enterprise Support](mailto:enterprise@llm-optimization.org)
 
@@ -393,8 +395,8 @@ llm-optimization/
 ### 📚 **Documentation**
 - **Quick Start:** [Getting Started Guide](../docs/quickstart.md)
 - **API Reference:** [Complete API Docs](api/)
-- **Troubleshooting:** [Common Issues](troubleshooting.md)
-- **FAQ:** [Frequently Asked Questions](faq.md)
+- **Troubleshooting:** Common Issues (planned)
+- **FAQ:** Frequently Asked Questions (planned)
 
 ### 🎓 **Educational Support**
 - **Office Hours:** Weekly community calls
