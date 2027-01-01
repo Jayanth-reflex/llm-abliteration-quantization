@@ -7,7 +7,7 @@ Get instant answers to the most common questions about LLM optimization, our too
 ### **Q: I'm completely new to AI/ML. Can I still use this toolkit?**
 **A:** Yes. Start with:
 1. [Visual Learning Map](docs/visual_learning_map.html) - Interactive exploration
-2. [5-Minute Quick Start](practical_projects/level_1_beginner/smart_chatbot/quick_start.py) - Working chatbot in minutes
+2. [5-Minute Quick Start](practical_projects/level_1_beginner/smart_chatbot/quick_start.py) - Chatbot interface demo (fixed replies, no model yet)
 3. [Beginner Tutorial](tutorials/beginner/01_quantization_basics.ipynb) - Step-by-step learning
 
 ### **Q: What hardware do I need?**

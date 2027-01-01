@@ -130,7 +130,8 @@ Severity: **critical** means the feature does not run or gives a false result, *
 | J | Low | `docs/visual_learning_map.html` lists many files that do not exist | Only the E8P entry was changed |
 | K | Low | GPT-2's output biases are not orthogonalized, although R1 includes them | Documented here |
 | L | Low | `compression_ratio` and `memory_reduction` printed by `quantize` are computed from the bit width against FP32, not measured. Use the model size instead | Documented here |
-| M | Low | The link to `github.com/mlabonne/abliteration` could not be confirmed from this environment | Left in place |
+| M | Medium | The chatbot demo from `quick_start.py` never loads a model. It writes a config for DialoGPT-small but answers with fixed replies to keywords | Found after the audit. The docs now say so |
+| N | Low | The link to `github.com/mlabonne/abliteration` could not be confirmed from this environment | Left in place |
 
 ## 5. Behavior changes to review
 

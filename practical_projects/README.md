@@ -497,7 +497,7 @@ cd llm-abliteration-quantization/practical_projects
 # Choose your project
 cd level_1_beginner/smart_chatbot
 
-# Create and launch the demo (the guided notebook is planned)
+# Create and launch the interface demo, which has fixed replies and no model yet (the guided notebook is planned)
 python quick_start.py --business-type coffee_shop
 ```
 

@@ -123,7 +123,7 @@ This is one run on one small model, with 100 lines of WikiText-2 and 50 LAMBADA 
 | [`advanced_quantization/`](advanced_quantization/) | GPTQ and AWQ |
 | [`research_2024/`](research_2024/), [`research_extensions/`](research_extensions/) | BitNet demo, abliteration of quantized models |
 | [`educational_content/`](educational_content/paper_implementations/), [`tutorials/`](tutorials/beginner/) | QLoRA paper demo, beginner notebook |
-| [`practical_projects/`](practical_projects/) | Chatbot project |
+| [`practical_projects/`](practical_projects/) | Chatbot project (interface demo, no model yet) |
 | [`benchmarks/`](benchmarks/), [`tools/`](tools/), [`examples/`](examples/interactive/) | Benchmark, model analyzer, dashboard |
 | [`tests/`](tests/) | Offline tests |
 | [`docs/`](docs/) | Quick start, API reference, audit report |

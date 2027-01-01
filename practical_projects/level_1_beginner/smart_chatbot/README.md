@@ -8,7 +8,7 @@
 
 ---
 
-> **Status:** only `quick_start.py` and `implementation/step_01_setup.py` exist. The other files named on this page are planned.
+> **Status:** only `quick_start.py` and `implementation/step_01_setup.py` exist. The other files named on this page are planned. The demo from `quick_start.py` shows the interface only: it answers with fixed replies to keywords and does not load a model yet.
 
 ## 🌟 **What You'll Build**
 
