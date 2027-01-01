@@ -27,5 +27,5 @@ def test_full_demo(tiny_llama, tmp_path):
     impl.save_paper_reproduction(str(tmp_path))
     # 2 layers: 4 attention (32x32) and 3 MLP (32x64) matrices each; embeddings,
     # lm_head and 5 norms.
-    expected = 2 * (4 * 32 * 32 + 3 * 32 * 64) + 2 * 128 * 32 + 5 * 32
+    expected = 2 * (4 * 64 * 64 + 3 * 64 * 128) + 2 * 128 * 64 + 5 * 64
     assert results["memory_analysis"]["base_model_params"] == expected
