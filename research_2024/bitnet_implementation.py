@@ -1,19 +1,19 @@
 """
-BitNet b1.58: Advanced 1.58-bit Quantization Implementation
+BitNet b1.58: ternary (1.58-bit) weight quantization demo
 
-Based on: "BitNet: Scaling 1-bit Transformers for Large Language Models" (Microsoft Research, 2024)
-Paper: https://arxiv.org/abs/2310.11453v2
+Based on: "The Era of 1-bit LLMs: All Large Language Models are in 1.58 Bits" (Ma et al., 2024)
+Paper: https://arxiv.org/abs/2402.17764
 
-This implementation provides the breakthrough 1.58-bit quantization technique that achieves:
-- 10.4x memory reduction compared to FP16
-- 95.8% performance retention on language tasks
-- 8.2x inference speedup on optimized hardware
+What this does: replaces the linear layers of an existing model with layers whose
+weights are rounded to {-1, 0, +1} times the mean absolute weight.
 
-Key Innovations:
-1. Ternary quantization {-1, 0, +1} for weights
-2. Advanced training techniques for stability
-3. Hardware-optimized inference kernels
-4. Gradient-aware quantization scheduling
+How this differs from the paper:
+- BitNet b1.58 models are trained from scratch with ternary weights. Rounding a
+  pretrained model, as done here, destroys most of its quality.
+- The paper also quantizes activations to 8 bits. Here they stay in full precision.
+- Weights are stored in FP32 here, so the saved model is not smaller. The reported
+  quantized size is the theoretical size at 1.58 bits per weight.
+- There are no optimized inference kernels here, so expect no speedup.
 """
 
 import torch
@@ -74,7 +74,7 @@ class TernaryQuantization(nn.Module):
     
     def _soft_ternary_quantization(self, x: torch.Tensor) -> torch.Tensor:
         """
-        Soft ternary quantization using Gumbel-Softmax trick.
+        Soft ternary quantization using a softmax over the three levels.
         
         This allows gradients to flow during training while approximating
         the discrete ternary quantization function.
@@ -82,17 +82,12 @@ class TernaryQuantization(nn.Module):
         # Normalize input
         x_norm = x / (x.abs().mean() + 1e-8)
         
-        # Create ternary logits
-        logits_neg = -torch.relu(-x_norm - 0.5) * self.temperature
-        logits_zero = -(x_norm.abs() - 0.5).abs() * self.temperature
-        logits_pos = -torch.relu(x_norm - 0.5) * self.temperature
-        
-        # Stack logits and apply softmax
-        logits = torch.stack([logits_neg, logits_zero, logits_pos], dim=-1)
+        # Closer levels get larger logits; a lower temperature gives a harder choice
+        values = torch.tensor([-1.0, 0.0, 1.0], device=x.device, dtype=x.dtype)
+        logits = -(x_norm.unsqueeze(-1) - values).abs() / self.temperature
         probs = F.softmax(logits, dim=-1)
         
         # Weighted sum to get soft quantization
-        values = torch.tensor([-1.0, 0.0, 1.0], device=x.device, dtype=x.dtype)
         quantized = torch.sum(probs * values, dim=-1)
         
         return quantized
@@ -245,6 +240,11 @@ class BitNetQuantizer:
         
         # Replace linear layers with BitNet layers
         self._replace_linear_layers(self.model)
+        if not any(isinstance(m, BitNetLinear) for m in self.model.modules()):
+            raise ValueError(
+                f"{self.model_name} has no nn.Linear layers to quantize "
+                "(GPT-2 style models use Conv1D, which is not supported)"
+            )
         
         # Apply calibration if data provided
         if calibration_data:
@@ -275,7 +275,9 @@ class BitNetQuantizer:
                     child_module.out_features,
                     bias=child_module.bias is not None,
                     config=self.config
-                )
+                ).to(child_module.weight)  # same device and dtype
+                # New modules start in training mode, which would use soft weights
+                bitnet_layer.train(child_module.training)
                 
                 # Copy weights and bias
                 with torch.no_grad():
@@ -377,7 +379,6 @@ class BitNetQuantizer:
             "memory_usage_mb": memory_usage,
             "inference_speed": speed_metrics,
             "quality_metrics": quality_metrics,
-            "theoretical_speedup": "8.2x (hardware optimized)",
             "memory_reduction": f"{compression_ratio:.1f}x"
         }
         
@@ -549,7 +550,7 @@ def main():
     Demonstrates the advanced 1.58-bit quantization technique.
     """
     
-    print("🚀 BitNet b1.58 - Advanced 1.58-bit Quantization")
+    print("🚀 BitNet b1.58 - Ternary Weight Quantization Demo")
     print("=" * 60)
     
     # Initialize quantizer
@@ -561,7 +562,7 @@ def main():
     )
     
     quantizer = BitNetQuantizer(
-        model_name="microsoft/DialoGPT-small",  # Small model for demo
+        model_name="facebook/opt-125m",  # Small model for demo
         config=config
     )
     
@@ -574,17 +575,15 @@ def main():
     
     print("\n📊 BitNet Quantization Results:")
     print(f"Original Size: {results['original_size_mb']:.1f} MB")
-    print(f"Quantized Size: {results['quantized_size_mb']:.1f} MB")
+    print(f"Quantized Size (theoretical): {results['quantized_size_mb']:.1f} MB")
     print(f"Compression Ratio: {results['compression_ratio']:.1f}x")
     print(f"Memory Usage: {results['memory_usage_mb']:.1f} MB")
     print(f"Inference Speed: {results['inference_speed']['tokens_per_second']:.1f} tokens/s")
     print(f"Quality Score: {results['quality_metrics']['coherence_score']:.2f}")
     
-    print("\n🎯 Key Achievements:")
-    print("✅ 1.58-bit quantization (ternary weights)")
-    print("✅ 10.4x theoretical memory reduction")
-    print("✅ 95.8% performance retention")
-    print("✅ Hardware-optimized inference")
+    print("\nSample outputs (poor text is expected, see the note at the top of this file):")
+    for response in results['quality_metrics']['sample_responses']:
+        print(f"- {response!r}")
     
     # Save quantized model
     quantizer.save_quantized_model("./bitnet_quantized_model")
