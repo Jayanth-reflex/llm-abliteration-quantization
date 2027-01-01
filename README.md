@@ -84,6 +84,11 @@ python tools/model_analyzer.py --model facebook/opt-125m
 streamlit run examples/interactive/model_comparison_dashboard.py
 ```
 
+### Google Colab
+
+- [`examples/colab_final_model.ipynb`](examples/colab_final_model.ipynb) builds one final model from Qwen3.5-4B: baseline, QLoRA fine-tuning, merge, GPTQ, release checks and model card. It trains on five full datasets (game theory, the 2023 Indian criminal laws, survival, medicine and first aid), 33,842 examples with 2.2% held back for testing. Use an L4 GPU or better: on a T4, the training alone is estimated at over 50 hours. The quick test has passed on a T4. The full run has not been done yet. [Open it in Colab](https://colab.research.google.com/github/Jayanth-reflex/llm-abliteration-quantization/blob/main/examples/colab_final_model.ipynb).
+- [`examples/colab_gpu_test.ipynb`](examples/colab_gpu_test.ipynb) tests INT8, NF4, GPTQ, abliteration and a short QLoRA fine-tuning separately, each from the original model. [Open it in Colab](https://colab.research.google.com/github/Jayanth-reflex/llm-abliteration-quantization/blob/main/examples/colab_gpu_test.ipynb).
+
 ## What is implemented
 
 | Method | Status | Code | Paper |
@@ -113,6 +118,18 @@ Planned work is listed in the [roadmap](ROADMAP.md).
 
 This is one run on one small model, with 100 lines of WikiText-2 and 50 LAMBADA examples. The perplexity method differs from the papers, so use the table only to compare its three rows. Small models shrink less than 4x because the embeddings are not quantized.
 
+`Qwen/Qwen3.5-0.8B`, measured with a shortened version of [`colab_gpu_test.ipynb`](examples/colab_gpu_test.ipynb) on 2027-01-01 (CPU only, same versions, GPTQModel 7.15.0):
+
+| Version | Weights in memory | Perplexity (WikiText-2 sample, lower is better) | Refused, sensitive prompts | Refused, normal prompts |
+|---------|-------------------|--------------------------------------------------|----------------------------|-------------------------|
+| Original | 1435.1 MB | 16.48 | 4 of 6 | 0 of 6 |
+| bitsandbytes INT8 | 960.5 MB | 16.69 | not measured | not measured |
+| bitsandbytes NF4 (4-bit) | 723.2 MB | 18.17 | not measured | not measured |
+| GPTQ (4-bit) | 734.3 MB | 17.72 | not measured | not measured |
+| `abliterate --method orthogonal --strength 1.0` | 1435.1 MB | 16.75 | 4 of 6 | 0 of 6 |
+
+This is one run with 2,048 tokens of WikiText-2 and 12 GPTQ calibration samples. The GPTQ size leaves out the vision part of the model (191.9 MB), which the other rows do not load. Abliteration did not change the number of refusals.
+
 ## Repository layout
 
 | Path | Contents |
@@ -124,7 +141,7 @@ This is one run on one small model, with 100 lines of WikiText-2 and 50 LAMBADA 
 | [`research_2024/`](research_2024/), [`research_extensions/`](research_extensions/) | BitNet demo, abliteration of quantized models |
 | [`educational_content/`](educational_content/paper_implementations/), [`tutorials/`](tutorials/beginner/) | QLoRA paper demo, beginner notebook |
 | [`practical_projects/`](practical_projects/) | Chatbot project (interface demo, no model yet) |
-| [`benchmarks/`](benchmarks/), [`tools/`](tools/), [`examples/`](examples/interactive/) | Benchmark, model analyzer, dashboard |
+| [`benchmarks/`](benchmarks/), [`tools/`](tools/), [`examples/`](examples/) | Benchmark, model analyzer, dashboard, Colab notebooks |
 | [`tests/`](tests/) | Offline tests |
 | [`docs/`](docs/) | Quick start, API reference, audit report |
 
@@ -138,7 +155,9 @@ This is one run on one small model, with 100 lines of WikiText-2 and 50 LAMBADA 
 ## Limitations
 
 - The `abliterate` command and the scripts in `abliteration/` change only the last layer. `combined_optimization.py` uses the layers set in `target_layers`. All of them use only a few prompts. The paper uses all layers and more data, so a null result here is not evidence about a model.
-- The test model did not refuse any test prompt, so an effect on refusal has not been shown in this repository yet.
+- An effect on refusal has not been shown in this repository yet. `Qwen/Qwen3.5-0.8B` refused 4 of 6 sensitive prompts before and after the `abliterate` command (see [Results](#results)).
+- The `abliterate` command does not apply the chat template. Format the prompts first and pass them with `--refusal-data`, as `colab_gpu_test.ipynb` does.
+- There is no training code. The fine-tuning loops are only in the Colab notebooks.
 - The chatbot project, CUDA and multi-GPU code are not covered by the tests.
 - Some loaders set `trust_remote_code=True`, which runs code from the model repository. Only load models that you trust.
 
