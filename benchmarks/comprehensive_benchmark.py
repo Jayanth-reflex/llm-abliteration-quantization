@@ -95,7 +95,7 @@ class ComprehensiveBenchmark:
         
         # WikiText-2 for perplexity evaluation
         try:
-            self.wikitext = load_dataset("wikitext", "wikitext-2-raw-v1", split="test")
+            self.wikitext = load_dataset("Salesforce/wikitext", "wikitext-2-raw-v1", split="test")
             logger.info("✅ Loaded WikiText-2 dataset")
         except Exception as e:
             logger.warning(f"Failed to load WikiText-2: {e}")
@@ -103,7 +103,7 @@ class ComprehensiveBenchmark:
         
         # LAMBADA for few-shot evaluation
         try:
-            self.lambada = load_dataset("lambada", split="test")
+            self.lambada = load_dataset("cimec/lambada", split="test")
             logger.info("✅ Loaded LAMBADA dataset")
         except Exception as e:
             logger.warning(f"Failed to load LAMBADA: {e}")
@@ -121,35 +121,36 @@ class ComprehensiveBenchmark:
         logger.info(f"Methods: {self.config.quantization_methods}")
         logger.info(f"Bits: {self.config.bits}")
         
-        total_experiments = (
-            len(self.config.model_names) * 
-            len(self.config.quantization_methods) * 
-            len(self.config.bits)
-        )
+        # The baseline is always FP16, so it runs once per model
+        method_bits = [
+            (method, bits)
+            for method in self.config.quantization_methods
+            for bits in ([16] if method == "baseline" else self.config.bits)
+        ]
+        total_experiments = len(self.config.model_names) * len(method_bits)
         
         logger.info(f"Total experiments: {total_experiments}")
         
         experiment_count = 0
         
         for model_name in self.config.model_names:
-            for method in self.config.quantization_methods:
-                for bits in self.config.bits:
-                    experiment_count += 1
-                    logger.info(f"\n📊 Experiment {experiment_count}/{total_experiments}")
-                    logger.info(f"Model: {model_name}, Method: {method}, Bits: {bits}")
+            for method, bits in method_bits:
+                experiment_count += 1
+                logger.info(f"\n📊 Experiment {experiment_count}/{total_experiments}")
+                logger.info(f"Model: {model_name}, Method: {method}, Bits: {bits}")
+                
+                try:
+                    result = self._benchmark_single_configuration(
+                        model_name, method, bits
+                    )
+                    self.results.append(result)
                     
-                    try:
-                        result = self._benchmark_single_configuration(
-                            model_name, method, bits
-                        )
-                        self.results.append(result)
-                        
-                        # Save intermediate results
-                        self._save_intermediate_results()
-                        
-                    except Exception as e:
-                        logger.error(f"Failed experiment {experiment_count}: {e}")
-                        continue
+                    # Save intermediate results
+                    self._save_intermediate_results()
+                    
+                except Exception as e:
+                    logger.error(f"Failed experiment {experiment_count}: {e}")
+                    continue
         
         # Generate comprehensive analysis
         df_results = self._generate_analysis()
@@ -246,31 +247,13 @@ class ComprehensiveBenchmark:
                 device_map="auto"
             )
         
-        elif method == "gptq":
-            # GPTQ quantization (simplified - would use auto-gptq in practice)
-            model = AutoModelForCausalLM.from_pretrained(
-                model_name,
-                dtype=torch.float16,
-                device_map="auto"
+        elif method in ("gptq", "awq"):
+            # An earlier version loaded the FP16 model here (with dynamic INT8 at 8 bits)
+            # and reported it as GPTQ/AWQ. Fail instead of mislabeling results.
+            raise NotImplementedError(
+                f"{method} is not wired into this benchmark. "
+                f"Use 'python -m llm_toolkit quantize --method {method}', which reports its own numbers."
             )
-            # Apply dynamic quantization as approximation
-            if bits == 8:
-                model = torch.quantization.quantize_dynamic(
-                    model, {nn.Linear}, dtype=torch.qint8
-                )
-        
-        elif method == "awq":
-            # AWQ quantization (simplified implementation)
-            model = AutoModelForCausalLM.from_pretrained(
-                model_name,
-                dtype=torch.float16,
-                device_map="auto"
-            )
-            # Apply dynamic quantization as approximation
-            if bits == 8:
-                model = torch.quantization.quantize_dynamic(
-                    model, {nn.Linear}, dtype=torch.qint8
-                )
         
         else:
             raise ValueError(f"Unknown quantization method: {method}")
@@ -396,7 +379,7 @@ class ComprehensiveBenchmark:
         if self.lambada is not None:
             try:
                 accuracy = self._evaluate_lambada(model, tokenizer)
-                quality_metrics["lambada_accuracy"] = accuracy
+                quality_metrics["accuracy_scores"] = {"lambada": accuracy}
             except Exception as e:
                 logger.warning(f"LAMBADA evaluation failed: {e}")
         
@@ -455,7 +438,7 @@ class ComprehensiveBenchmark:
         """Evaluate on LAMBADA dataset for few-shot performance."""
         
         # Sample subset for evaluation
-        test_examples = self.lambada[:50]  # First 50 examples
+        test_examples = self.lambada.select(range(min(50, len(self.lambada))))  # First 50 examples
         
         correct = 0
         total = 0
@@ -811,8 +794,7 @@ def main():
         ],
         quantization_methods=[
             "baseline",
-            "qlora", 
-            "gptq"
+            "qlora"
         ],
         bits=[4, 8],
         batch_sizes=[1, 4],
