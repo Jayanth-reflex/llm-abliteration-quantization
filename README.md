@@ -84,9 +84,10 @@ python tools/model_analyzer.py --model facebook/opt-125m
 streamlit run examples/interactive/model_comparison_dashboard.py
 ```
 
-### Test on a GPU in Google Colab
+### Google Colab
 
-[`examples/colab_gpu_test.ipynb`](examples/colab_gpu_test.ipynb) runs INT8, NF4, GPTQ, abliteration and a short QLoRA fine-tuning on one open-weight model. [Open it in Colab](https://colab.research.google.com/github/Jayanth-reflex/llm-abliteration-quantization/blob/main/examples/colab_gpu_test.ipynb).
+- [`examples/colab_final_model.ipynb`](examples/colab_final_model.ipynb) builds one final model: baseline, QLoRA fine-tuning, merge, GPTQ, release checks and model card. [Open it in Colab](https://colab.research.google.com/github/Jayanth-reflex/llm-abliteration-quantization/blob/main/examples/colab_final_model.ipynb).
+- [`examples/colab_gpu_test.ipynb`](examples/colab_gpu_test.ipynb) tests INT8, NF4, GPTQ, abliteration and a short QLoRA fine-tuning separately, each from the original model. [Open it in Colab](https://colab.research.google.com/github/Jayanth-reflex/llm-abliteration-quantization/blob/main/examples/colab_gpu_test.ipynb).
 
 ## What is implemented
 
@@ -140,7 +141,7 @@ This is one run with 2,048 tokens of WikiText-2 and 12 GPTQ calibration samples.
 | [`research_2024/`](research_2024/), [`research_extensions/`](research_extensions/) | BitNet demo, abliteration of quantized models |
 | [`educational_content/`](educational_content/paper_implementations/), [`tutorials/`](tutorials/beginner/) | QLoRA paper demo, beginner notebook |
 | [`practical_projects/`](practical_projects/) | Chatbot project (interface demo, no model yet) |
-| [`benchmarks/`](benchmarks/), [`tools/`](tools/), [`examples/`](examples/) | Benchmark, model analyzer, dashboard, Colab GPU test |
+| [`benchmarks/`](benchmarks/), [`tools/`](tools/), [`examples/`](examples/) | Benchmark, model analyzer, dashboard, Colab notebooks |
 | [`tests/`](tests/) | Offline tests |
 | [`docs/`](docs/) | Quick start, API reference, audit report |
 
@@ -155,8 +156,8 @@ This is one run with 2,048 tokens of WikiText-2 and 12 GPTQ calibration samples.
 
 - The `abliterate` command and the scripts in `abliteration/` change only the last layer. `combined_optimization.py` uses the layers set in `target_layers`. All of them use only a few prompts. The paper uses all layers and more data, so a null result here is not evidence about a model.
 - An effect on refusal has not been shown in this repository yet. `Qwen/Qwen3.5-0.8B` refused 4 of 6 sensitive prompts before and after the `abliterate` command (see [Results](#results)).
-- The `abliterate` command does not apply the chat template. Format the prompts first and pass them with `--refusal-data`, as the Colab notebook does.
-- There is no training code. The fine-tuning loop is only in the Colab notebook.
+- The `abliterate` command does not apply the chat template. Format the prompts first and pass them with `--refusal-data`, as `colab_gpu_test.ipynb` does.
+- There is no training code. The fine-tuning loops are only in the Colab notebooks.
 - The chatbot project, CUDA and multi-GPU code are not covered by the tests.
 - Some loaders set `trust_remote_code=True`, which runs code from the model repository. Only load models that you trust.
 
