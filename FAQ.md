@@ -100,8 +100,8 @@ Get instant answers to the most common questions about LLM optimization, our too
 **A:** We provide automated setup:
 ```bash
 # One-command setup
-git clone https://github.com/your-repo/llm-optimization
-cd llm-optimization
+git clone https://github.com/Jayanth-reflex/llm-abliteration-quantization
+cd llm-abliteration-quantization
 python scripts/setup_environment.py --mode auto
 
 # Or use our quick start

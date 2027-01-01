@@ -126,7 +126,7 @@ Severity: **critical** means the feature does not run or gives a false result, *
 | F | Medium | Claims about the community in `FAQ.md`, `community/README.md`, `ROADMAP.md` and `docs/learning_outcomes.md`: job placement rates, 500+ contributors, partnerships, Discord, email addresses, savings figures | They cannot be checked from here. Please confirm or remove them |
 | G | Low | `preserve_topics`, `batch_sizes`, `sequence_lengths` and several `BitNetConfig` fields are accepted but never used | Unrelated dead code, listed only |
 | H | Low | Perplexity is averaged over short, truncated paragraphs, and LAMBADA counts a word as correct only if it is one token. The numbers are not comparable with published ones | Documented here |
-| I | Low | `.DS_Store` is tracked, the chatbot's `project_tutorial.ipynb` is empty, some `your-repo` URLs remain | Left untouched |
+| I | Low | The chatbot's `project_tutorial.ipynb` is empty. (`.DS_Store` and the `your-repo` URLs were fixed after the audit) | Left untouched |
 | J | Low | `docs/visual_learning_map.html` lists many files that do not exist | Only the E8P entry was changed |
 | K | Low | GPT-2's output biases are not orthogonalized, although R1 includes them | Documented here |
 | L | Low | `compression_ratio` and `memory_reduction` printed by `quantize` are computed from the bit width against FP32, not measured. Use the model size instead | Documented here |

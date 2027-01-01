@@ -114,8 +114,8 @@ smart_chatbot/
 ### **Option 1: Automated Setup**
 ```bash
 # Clone the repository
-git clone https://github.com/your-repo/llm-optimization
-cd llm-optimization/practical_projects/level_1_beginner/smart_chatbot
+git clone https://github.com/Jayanth-reflex/llm-abliteration-quantization
+cd llm-abliteration-quantization/practical_projects/level_1_beginner/smart_chatbot
 
 # Run automated setup
 python quick_start.py --business-type "coffee_shop" --setup-time 5min

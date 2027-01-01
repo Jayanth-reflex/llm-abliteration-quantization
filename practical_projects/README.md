@@ -529,8 +529,8 @@ After completing Level 3 projects, you will:
 
 ```bash
 # Clone and setup
-git clone https://github.com/your-repo/llm-optimization
-cd llm-optimization/practical_projects
+git clone https://github.com/Jayanth-reflex/llm-abliteration-quantization
+cd llm-abliteration-quantization/practical_projects
 
 # Choose your project
 cd level_1_beginner/smart_chatbot

@@ -261,7 +261,7 @@ jupyter notebook
 ### 🔬 **ML Researcher**
 1. **Latest:** [2024-2025 Research](../research_2024/)
 2. **Implementations:** [Paper Reproductions](../educational_content/paper_implementations/)
-3. **Contribute:** [Research Collaboration](../CONTRIBUTING.md#research-contributions)
+3. **Contribute:** [Research Collaboration](../CONTRIBUTING.md#research-claims)
 4. **Publish:** [Academic Partnerships](mailto:research@llm-optimization.org)
 
 ### 🏢 **Industry Professional**
