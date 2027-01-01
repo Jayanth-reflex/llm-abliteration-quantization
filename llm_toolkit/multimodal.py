@@ -11,8 +11,8 @@ import torch
 import torch.nn as nn
 from transformers import (
     CLIPModel, CLIPProcessor,
-    BlipForConditionalGeneration, BlipProcessor,
-    AutoModel, AutoProcessor
+    Blip2ForConditionalGeneration, BlipForConditionalGeneration,
+    AutoConfig, AutoModelForImageTextToText, AutoProcessor
 )
 
 logger = logging.getLogger(__name__)
@@ -159,11 +159,13 @@ class MultiModalOptimizer:
         logger.info("Optimizing BLIP-2 model...")
         
         # Load BLIP-2 model
-        self.model = BlipForConditionalGeneration.from_pretrained(args.model)
-        self.processor = BlipProcessor.from_pretrained(args.model)
+        is_blip2 = AutoConfig.from_pretrained(args.model).model_type == "blip-2"
+        model_class = Blip2ForConditionalGeneration if is_blip2 else BlipForConditionalGeneration
+        self.model = model_class.from_pretrained(args.model)
+        self.processor = AutoProcessor.from_pretrained(args.model)
         
         results = {
-            "model_type": "BLIP-2",
+            "model_type": "BLIP-2" if is_blip2 else "BLIP",
             "original_size_mb": self._calculate_model_size(self.model),
             "optimizations_applied": []
         }
@@ -225,7 +227,7 @@ class MultiModalOptimizer:
         
         # Load LLaVA model (assuming Hugging Face format)
         try:
-            self.model = AutoModel.from_pretrained(args.model, trust_remote_code=True)
+            self.model = AutoModelForImageTextToText.from_pretrained(args.model, trust_remote_code=True)
             self.processor = AutoProcessor.from_pretrained(args.model, trust_remote_code=True)
         except Exception as e:
             logger.error(f"Failed to load LLaVA model: {e}")
@@ -238,11 +240,14 @@ class MultiModalOptimizer:
             "optimizations_applied": []
         }
         
+        # Current Transformers versions keep both parts under .model
+        parts = getattr(self.model, 'model', self.model)
+        
         # Optimize vision tower
         if args.optimize in ['vision', 'both']:
-            if hasattr(self.model, 'vision_tower'):
+            if hasattr(parts, 'vision_tower'):
                 vision_results = self._quantize_vision_encoder(
-                    self.model.vision_tower,
+                    parts.vision_tower,
                     args.vision_bits
                 )
                 results["vision_optimization"] = vision_results
@@ -250,9 +255,9 @@ class MultiModalOptimizer:
         
         # Optimize language model
         if args.optimize in ['language', 'both']:
-            if hasattr(self.model, 'language_model'):
+            if hasattr(parts, 'language_model'):
                 lang_results = self._quantize_language_model(
-                    self.model.language_model,
+                    parts.language_model,
                     args.language_bits
                 )
                 results["language_optimization"] = lang_results
@@ -292,16 +297,7 @@ class MultiModalOptimizer:
         original_size = self._calculate_model_size(vision_model)
         
         # Apply quantization to vision model
-        if bits == 8:
-            # Use PyTorch's built-in int8 quantization
-            vision_model = torch.quantization.quantize_dynamic(
-                vision_model,
-                {nn.Linear, nn.Conv2d},
-                dtype=torch.qint8
-            )
-        elif bits == 4:
-            # Custom 4-bit quantization for vision models
-            self._apply_4bit_quantization(vision_model)
+        self._apply_simulated_quantization(vision_model, bits)
         
         quantized_size = self._calculate_model_size(vision_model)
         
@@ -309,7 +305,8 @@ class MultiModalOptimizer:
             "original_size_mb": original_size,
             "quantized_size_mb": quantized_size,
             "compression_ratio": original_size / quantized_size,
-            "bits": bits
+            "bits": bits,
+            "simulated": True
         }
     
     def _quantize_text_encoder(self, text_model: nn.Module, bits: int) -> Dict[str, Any]:
@@ -319,14 +316,7 @@ class MultiModalOptimizer:
         original_size = self._calculate_model_size(text_model)
         
         # Apply quantization
-        if bits == 8:
-            text_model = torch.quantization.quantize_dynamic(
-                text_model,
-                {nn.Linear},
-                dtype=torch.qint8
-            )
-        elif bits == 4:
-            self._apply_4bit_quantization(text_model)
+        self._apply_simulated_quantization(text_model, bits)
         
         quantized_size = self._calculate_model_size(text_model)
         
@@ -334,7 +324,8 @@ class MultiModalOptimizer:
             "original_size_mb": original_size,
             "quantized_size_mb": quantized_size,
             "compression_ratio": original_size / quantized_size,
-            "bits": bits
+            "bits": bits,
+            "simulated": True
         }
     
     def _quantize_qformer(self, qformer: nn.Module, bits: int) -> Dict[str, Any]:
@@ -344,14 +335,7 @@ class MultiModalOptimizer:
         original_size = self._calculate_model_size(qformer)
         
         # Q-Former specific quantization
-        if bits == 8:
-            qformer = torch.quantization.quantize_dynamic(
-                qformer,
-                {nn.Linear},
-                dtype=torch.qint8
-            )
-        elif bits == 4:
-            self._apply_4bit_quantization(qformer)
+        self._apply_simulated_quantization(qformer, bits)
         
         quantized_size = self._calculate_model_size(qformer)
         
@@ -359,7 +343,8 @@ class MultiModalOptimizer:
             "original_size_mb": original_size,
             "quantized_size_mb": quantized_size,
             "compression_ratio": original_size / quantized_size,
-            "bits": bits
+            "bits": bits,
+            "simulated": True
         }
     
     def _quantize_language_model(self, language_model: nn.Module, bits: int) -> Dict[str, Any]:
@@ -368,27 +353,7 @@ class MultiModalOptimizer:
         
         original_size = self._calculate_model_size(language_model)
         
-        # Use advanced quantization for language models
-        if bits == 4:
-            # Apply QLoRA-style quantization
-            from transformers import BitsAndBytesConfig
-            
-            bnb_config = BitsAndBytesConfig(
-                load_in_4bit=True,
-                bnb_4bit_use_double_quant=True,
-                bnb_4bit_quant_type="nf4",
-                bnb_4bit_compute_dtype=torch.bfloat16
-            )
-            
-            # Note: This is conceptual - actual implementation would need
-            # to reload the model with quantization config
-            
-        elif bits == 8:
-            language_model = torch.quantization.quantize_dynamic(
-                language_model,
-                {nn.Linear},
-                dtype=torch.qint8
-            )
+        self._apply_simulated_quantization(language_model, bits)
         
         quantized_size = self._calculate_model_size(language_model)
         
@@ -396,21 +361,27 @@ class MultiModalOptimizer:
             "original_size_mb": original_size,
             "quantized_size_mb": quantized_size,
             "compression_ratio": original_size / quantized_size,
-            "bits": bits
+            "bits": bits,
+            "simulated": True
         }
     
-    def _apply_4bit_quantization(self, model: nn.Module):
-        """Apply custom 4-bit quantization to model."""
-        # Simplified 4-bit quantization
+    def _apply_simulated_quantization(self, model: nn.Module, bits: int):
+        """
+        Round the linear weights to 2**bits levels, in place.
+        
+        This shows the effect of low precision on the outputs. The weights are still
+        stored in their original dtype, so the model does not get smaller.
+        """
+        logger.warning("Simulated %d-bit quantization: the saved model is not smaller", bits)
+        levels = 2 ** bits - 1
         for name, module in model.named_modules():
             if isinstance(module, nn.Linear):
-                # Quantize weights to 4-bit
                 weight = module.weight.data
                 
                 # Simple uniform quantization
                 w_min, w_max = weight.min(), weight.max()
-                scale = (w_max - w_min) / 15  # 4-bit = 16 levels
-                quantized = torch.round((weight - w_min) / scale).clamp(0, 15)
+                scale = (w_max - w_min) / levels
+                quantized = torch.round((weight - w_min) / scale).clamp(0, levels)
                 
                 # Store quantized weights (in practice, would use proper storage)
                 module.weight.data = quantized * scale + w_min
