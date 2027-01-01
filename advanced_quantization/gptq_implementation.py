@@ -4,12 +4,17 @@ Based on: Frantar et al. (2022) - https://arxiv.org/abs/2210.17323
 
 Implementation of GPTQ algorithm for 4-bit quantization of large language models.
 Supports both GPU and CPU inference with minimal accuracy degradation.
+
+Backend: GPTQModel. AutoGPTQ, used previously, was archived in April 2025 and is
+no longer supported by Transformers:
+https://huggingface.co/docs/transformers/en/quantization/gptq
 """
 
 import torch
 import torch.nn as nn
 from transformers import AutoModelForCausalLM, AutoTokenizer
-from auto_gptq import AutoGPTQForCausalLM, BaseQuantizeConfig
+from gptqmodel import GPTQModel, QuantizeConfig
+from gptqmodel.quantization.config import CalibrationConfig
 import logging
 from typing import Optional, Dict, Any
 
@@ -51,7 +56,7 @@ class GPTQQuantizer:
         self.damp_percent = damp_percent
         
         # Configure quantization parameters based on research findings
-        self.quantize_config = BaseQuantizeConfig(
+        self.quantize_config = QuantizeConfig(
             bits=bits,
             group_size=group_size,
             desc_act=desc_act,
@@ -65,7 +70,7 @@ class GPTQQuantizer:
         self, 
         calibration_dataset: Optional[list] = None,
         save_dir: Optional[str] = None
-    ) -> AutoGPTQForCausalLM:
+    ) -> GPTQModel:
         """
         Quantize model using GPTQ algorithm.
         
@@ -77,10 +82,7 @@ class GPTQQuantizer:
         logger.info(f"Loading model: {self.model_name}")
         
         # Load model for quantization
-        model = AutoGPTQForCausalLM.from_pretrained(
-            self.model_name,
-            quantize_config=self.quantize_config
-        )
+        model = GPTQModel.load(self.model_name, self.quantize_config)
         
         # Prepare calibration dataset
         if calibration_dataset is None:
@@ -89,18 +91,18 @@ class GPTQQuantizer:
         logger.info("Starting GPTQ quantization...")
         
         # Apply GPTQ quantization
-        model.quantize(
-            calibration_dataset,
-            use_triton=True,  # Use optimized Triton kernels
+        # min_length=0 keeps short samples, which GPTQModel drops by default
+        model.quantize(CalibrationConfig(
+            dataset=calibration_dataset,
             batch_size=1,
-            cache_examples_on_gpu=False
-        )
+            min_length=0
+        ))
         
         logger.info("Quantization completed successfully")
         
         if save_dir:
             logger.info(f"Saving quantized model to: {save_dir}")
-            model.save_quantized(save_dir, use_safetensors=True)
+            model.save(save_dir)
         
         return model
     
@@ -125,7 +127,7 @@ class GPTQQuantizer:
         
         return calibration_texts
     
-    def benchmark_model(self, model: AutoGPTQForCausalLM) -> Dict[str, Any]:
+    def benchmark_model(self, model: GPTQModel) -> Dict[str, Any]:
         """
         Benchmark quantized model performance following research evaluation protocols.
         """
@@ -140,7 +142,7 @@ class GPTQQuantizer:
         test_input = "The future of artificial intelligence"
         
         with torch.no_grad():
-            inputs = tokenizer(test_input, return_tensors="pt")
+            inputs = tokenizer(test_input, return_tensors="pt").to(model.device)
             
             # Warmup
             for _ in range(3):
@@ -174,7 +176,7 @@ def main():
     """
     # Initialize quantizer with research-optimized parameters
     quantizer = GPTQQuantizer(
-        model_name="facebook/opt-125m",  # Small model for demo
+        model_name="HuggingFaceTB/SmolLM2-135M-Instruct",  # Small safetensors model; GPTQModel rejects pickle checkpoints
         bits=4,
         group_size=128,  # Optimal group size from paper
         desc_act=False,
@@ -183,7 +185,7 @@ def main():
     
     # Quantize model
     quantized_model = quantizer.quantize_model(
-        save_dir="./quantized_models/opt-125m-gptq-4bit"
+        save_dir="./quantized_models/smollm2-135m-gptq-4bit"
     )
     
     # Benchmark performance

@@ -14,19 +14,12 @@ from transformers import AutoModelForCausalLM, AutoTokenizer
 
 # Import quantization implementations
 try:
-    from auto_gptq import AutoGPTQForCausalLM, BaseQuantizeConfig
+    from advanced_quantization.gptq_implementation import GPTQQuantizer
     GPTQ_AVAILABLE = True
 except ImportError:
     GPTQ_AVAILABLE = False
 
-try:
-    import awq
-    AWQ_AVAILABLE = True
-except ImportError:
-    AWQ_AVAILABLE = False
-
-from ..advanced_quantization.gptq_implementation import GPTQQuantizer
-from ..advanced_quantization.awq_implementation import AWQQuantizer
+from advanced_quantization.awq_implementation import AWQQuantizer
 
 logger = logging.getLogger(__name__)
 
@@ -96,11 +89,7 @@ class QuantizationCLI:
     def _check_method_availability(self, method: str) -> bool:
         """Check if quantization method dependencies are available."""
         if method == 'gptq' and not GPTQ_AVAILABLE:
-            logger.error("GPTQ not available. Install with: pip install auto-gptq")
-            return False
-        
-        if method == 'awq' and not AWQ_AVAILABLE:
-            logger.error("AWQ not available. Install with: pip install awq")
+            logger.error("GPTQ not available. Install with: pip install gptqmodel")
             return False
         
         return True
@@ -226,6 +215,7 @@ class QuantizationCLI:
         # Benchmark results
         results = quantizer.benchmark_awq_model()
         results['method'] = 'AWQ'
+        results['avg_inference_time_seconds'] = results['avg_inference_time']
         
         return results
     
@@ -236,11 +226,10 @@ class QuantizationCLI:
         """
         logger.info("Applying SmoothQuant quantization...")
         
-        # Load model in FP16 first
+        # PyTorch dynamic int8 kernels are CPU-only and need FP32 inputs
         model = AutoModelForCausalLM.from_pretrained(
             args.model,
-            torch_dtype=torch.float16,
-            device_map="auto"
+            dtype=torch.float32
         )
         
         tokenizer = AutoTokenizer.from_pretrained(args.model)
@@ -249,7 +238,7 @@ class QuantizationCLI:
         
         # Apply SmoothQuant transformations
         # This is a simplified implementation - full SmoothQuant requires more complex transformations
-        logger.warning("SmoothQuant implementation is simplified. For full implementation, use official SmoothQuant library.")
+        logger.warning("SmoothQuant implementation is simplified: this is plain dynamic int8 with no activation smoothing. For full implementation, use official SmoothQuant library.")
         
         # Convert to int8 using PyTorch's built-in quantization
         model = torch.quantization.quantize_dynamic(
@@ -261,6 +250,8 @@ class QuantizationCLI:
         
         # Save model
         torch.save(model.state_dict(), output_dir / "pytorch_model.bin")
+        # Packed int8 weights are not in model.parameters(), so measure the file
+        results["model_size_mb"] = (output_dir / "pytorch_model.bin").stat().st_size / (1024 * 1024)
         tokenizer.save_pretrained(output_dir)
         
         return results
@@ -314,10 +305,7 @@ class QuantizationCLI:
         
         # Inference speed test
         test_input = "The future of artificial intelligence is"
-        inputs = tokenizer(test_input, return_tensors="pt")
-        
-        if torch.cuda.is_available():
-            inputs = {k: v.cuda() for k, v in inputs.items()}
+        inputs = tokenizer(test_input, return_tensors="pt").to(model.device)
         
         # Warmup
         with torch.no_grad():
