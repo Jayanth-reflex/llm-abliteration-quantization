@@ -133,8 +133,9 @@ class GPTQQuantizer:
         """
         logger.info("Benchmarking quantized model...")
         
-        # Memory usage analysis
-        model_size = sum(p.numel() * p.element_size() for p in model.parameters())
+        # Memory usage analysis (the packed 4-bit weights are buffers, not parameters)
+        tensors = list(model.parameters()) + list(model.buffers())
+        model_size = sum(t.numel() * t.element_size() for t in tensors)
         model_size_mb = model_size / (1024 * 1024)
         
         # Inference speed test
